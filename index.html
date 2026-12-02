@@ -241,6 +241,8 @@ html,body{max-width:100%;overflow-x:clip}
 @media (prefers-reduced-motion: no-preference){.goal .fill{transition:width .4s ease}}
 @media (forced-colors:active){.card.hero{border-color:Highlight}.goal .fill{background:Highlight}}
 /* lançar / mês / cadastros */
+.linkbtn{border:0;background:none;padding:10px 0;min-height:44px;font:inherit;font-size:.8125rem;color:var(--muted);text-decoration:underline;cursor:pointer}
+.linkbtn:hover{color:var(--bad)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
 .seg button{min-height:48px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;font:inherit;font-weight:600;cursor:pointer;padding:6px}
 .seg button.on{background:var(--accent,#1f6f5c);color:#fff;border-color:transparent}
@@ -271,7 +273,7 @@ html,body{max-width:100%;overflow-x:clip}
 .crow .nm{flex:1;min-width:0}.crow .pr{width:110px}
 .crow input{min-height:44px;font-size:16px}
 details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
-@media(max-width:480px){.line{grid-template-columns:auto 1fr auto}.line .sub{grid-column:1/3}.line .x{grid-row:1;grid-column:3}.line .val{grid-column:1/4}}
+@media(max-width:480px){.line{grid-template-columns:auto 1fr auto}.line .x{grid-row:1;grid-column:3}.line .val{grid-column:1/3;grid-row:2}.line .sub{grid-column:3;grid-row:2;text-align:right}}
 </style>
 </head>
 <body>
@@ -345,6 +347,12 @@ details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
   </div>
 
   <details class="more"><summary>Últimos dias lançados</summary><div id="d-days"></div></details>
+
+  <div class="panel sec">
+    <h2>Quanto sobra de lucro</h2>
+    <p class="note">Faturamento menos custos de insumo e gastos, somando tudo que foi lançado.</p>
+    <div class="donutbox"><div id="donut2" class="donut"></div><div class="dleg" id="dleg2"></div></div>
+  </div>
 </section>
 
 <!-- ===== PAINEL ===== -->
@@ -440,7 +448,7 @@ details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
       <label>Texto<select id="p-size"><option value="">Padrão</option><option value="lg">Grande</option><option value="xl">Maior</option></select></label>
     </div>
     <div class="tools" style="margin-top:12px">
-      <button class="btn warn" id="btn-clear" type="button">Apagar todos os lançamentos</button>
+      <button class="linkbtn" id="btn-clear" type="button">Apagar todos os lançamentos…</button>
     </div>
     <p class="note" style="margin:10px 0 0" id="tools-msg" aria-live="polite">Apagar remove só os lançamentos. Produtos, custos, gastos e metas continuam.</p>
   </div>
@@ -499,7 +507,9 @@ applyPrefs();
 function blankMonth(){ return {u:{},g:{},x:{}}; }
 function defCats(){ return [{id:'c1',n:'Malha'},{id:'c2',n:'Aviamentos'},{id:'c3',n:'Costura'},{id:'c4',n:'Apontamento'},{id:'c5',n:'Aplique'},{id:'c6',n:'Estamparia'},{id:'c7',n:'Colaboradores'},{id:'c8',n:'Outros custos'},{id:'c9',n:'Impostos'},{id:'c10',n:'Frete'}]; }
 var OLDX=['Pró-labore','Aluguel','Energia e água','Marketing','Frete e entregas','Impostos e taxas','Outros gastos'];
-function defXcats(){ return ['Energia','Água','Seguro','Comida','Água mineral','Aluguel','Pró-labore','Marketing','Embalagens','Material de costura e reparos','Manutenção de máquinas','Internet e telefone','Transporte','Outros gastos'].map(function(n,i){ return {id:'x'+(i+1),n:n}; }); }
+var OLDX2=['Energia','Água','Seguro','Comida','Água mineral','Aluguel','Pró-labore','Marketing','Embalagens','Material de costura e reparos','Manutenção de máquinas','Internet e telefone','Transporte','Outros gastos'];
+var DROPX=['pró-labore','marketing','embalagens','material de costura e reparos','manutenção de máquinas','impostos e taxas','frete e entregas','energia e água'];
+function defXcats(){ return ['Energia','Água','Água mineral','Comida','Aluguel','Seguro','Internet e telefone','Transporte','Saúde','Lazer','Outros gastos'].map(function(n,i){ return {id:'x'+(i+1),n:n}; }); }
 function freshState(){
   return {v:4, d:{}, dm:{}, prods:[{id:'p1',n:'',price:null,ref:'total'}], cats:defCats(), xcats:defXcats(),
     m:MESES.map(blankMonth), meta:{fat:null,lucro:null}, mp:22, cresc:10};
@@ -530,7 +540,7 @@ function sanitize(d){
     if(!Array.isArray(d.xcats) && s.pro!=null && !isNaN(+s.pro)) t.x.x1=+s.pro; } }
   var xUsed=function(id){ return f.m.some(function(m){return m.x[id]!=null;}) || Object.keys(f.d).some(function(k){return f.d[k].x[id]!=null;}); };
   if(f.xcats.length===7 && f.xcats.every(function(c,i){return c.id==='x'+(i+1) && c.n===OLDX[i];}) && !f.xcats.some(function(c){return xUsed(c.id);})) f.xcats=defXcats();
-  else defXcats().forEach(function(c){ if(!f.xcats.some(function(z){return z.n.trim().toLowerCase()===c.n.toLowerCase();})){ var id=c.id; while(f.xcats.some(function(z){return z.id===id;})) id='x'+Math.random().toString(36).slice(2,7); f.xcats.push({id:id,n:c.n}); } });
+  else { f.xcats=f.xcats.filter(function(c){ return DROPX.indexOf(c.n.trim().toLowerCase())<0 || xUsed(c.id); }); defXcats().forEach(function(c){ if(!f.xcats.some(function(z){return z.n.trim().toLowerCase()===c.n.toLowerCase();})){ var id=c.id; while(f.xcats.some(function(z){return z.id===id;})) id='x'+Math.random().toString(36).slice(2,7); f.xcats.push({id:id,n:c.n}); } }); }
   var OLD=['Aluguel','Equipe','Marketing','Frete e logística','Impostos e taxas','Outros'];
   if(f.cats.length===6 && f.cats.every(function(c,i){return c.id==='c'+(i+1) && c.n===OLD[i];}) && !f.m.some(function(m){return Object.keys(m.g).length>0;})) f.cats=defCats();
   if(!(d.v>=4)){ [['c9','Impostos'],['c10','Frete']].forEach(function(a){ if(!f.cats.some(function(c){return c.id===a[0]||c.n.trim().toLowerCase()===a[1].toLowerCase();})) f.cats.push({id:a[0],n:a[1]}); }); }
@@ -642,8 +652,8 @@ function arm(btn,txt,fn){
 }
 
 
-function renderDonut(){
-  var el=$('donut'), lg=$('dleg'); if(!el||!window.d3) return;
+function renderDonut(eid,lid){
+  var el=$(eid||'donut'), lg=$(lid||'dleg'); if(!el||!window.d3) return;
   var F=0,G=0,X=0,last=-1; for(var i=0;i<N;i++){ if(!has(i)) continue; last=i; F+=fatMes(i); G+=custosMes(i); X+=despMes(i); }
   var sobra=F-G-X, size=Math.min(260,Math.max(200,(el.parentNode.clientWidth||260)-8)), r=size/2, th=Math.round(size*.15);
   var parts=[{n:'Lucro total (sobra)',v:Math.max(0,sobra),c:'var(--s3)'},{n:'Custos de produção',v:G,c:'var(--s2)'},{n:'Gastos',v:X,c:'var(--s4)'}];
@@ -662,7 +672,7 @@ function renderDonut(){
   g.append('text').attr('class','t').attr('text-anchor','middle').attr('y',r*.32).text(last<0?'sem lançamentos':(F>0?pct(sobra/F*100)+' do faturamento':''));
   var rows=[{n:'Faturamento acumulado',v:last<0?'—':brl(F),c:null}].concat(parts.map(function(p,k){ return {n:p.n,v:last<0?'—':brl(k===0?sobra:p.v),c:p.c}; }));
   lg.innerHTML=rows.map(function(p){ return '<div><span>'+(p.c?'<i style="background:'+p.c+'"></i>':'')+esc(p.n)+'</span><b>'+p.v+'</b></div>'; }).join('')
-    +'<div style="color:var(--muted);font-size:.8125rem;display:block">'+(last<0?'Preencha as tabelas para ver o total.':'Somado de janeiro até '+MESES[last]+'. Atualiza a cada lançamento.')+(neg?' Atenção: custos e gastos superam o faturamento.':'')+'</div>';
+    +'<div style="color:var(--muted);font-size:.8125rem;display:block">'+(last<0?'Faça o primeiro lançamento para ver o total.':'Somado de dezembro de 2026 até '+MESES[last]+'. Atualiza a cada lançamento.')+(neg?' Atenção: custos e gastos superam o faturamento.':'')+'</div>';
 }
 
 /* ---------- lançar ---------- */
@@ -755,10 +765,10 @@ function renderLancar(){
   var warn=(mi>=0&&!S.dm[mi]&&has(mi))?' Este mês tinha valores lançados direto no total mensal. Ao lançar por dia, o mês passa a ser a soma dos dias.':'';
   $('d-info').textContent=pre+brDate(UI.day)+' · '+(mi>=0?MESES[mi]:'')+'.'+warn;
   $('d-title').textContent=brDate(UI.day);
-  fillItems(); renderDayList(); renderDays();
+  fillItems(); renderDayList(); renderDays(); renderDonut('donut2','dleg2');
 }
 function afterDayChange(mi){
-  materialize(mi); renderDaySummary(); renderDays();
+  materialize(mi); renderDaySummary(); renderDays(); renderDonut('donut2','dleg2');
   if(UI.view==='mes') renderMes();
   queueSave();
 }
@@ -1129,7 +1139,7 @@ function renderGoals(){
 function refreshAll(){
   if(UI.view!=='painel') return;
   $('prod-note').hidden = !UI.prod;
-  renderSummary(); renderCards();
+  renderSummary(); renderCards(); renderDonut();
   chFat(); chUn(); chRes(); chAcum(); chGas(); chGx(); chProd(); renderGoals();
 }
 var rz=null; window.addEventListener('resize',function(){ cancelAnimationFrame(rz); rz=requestAnimationFrame(refreshAll); });
