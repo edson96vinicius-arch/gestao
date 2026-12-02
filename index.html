@@ -498,7 +498,8 @@ applyPrefs();
 /* ---------- estado ---------- */
 function blankMonth(){ return {u:{},g:{},x:{}}; }
 function defCats(){ return [{id:'c1',n:'Malha'},{id:'c2',n:'Aviamentos'},{id:'c3',n:'Costura'},{id:'c4',n:'Apontamento'},{id:'c5',n:'Aplique'},{id:'c6',n:'Estamparia'},{id:'c7',n:'Colaboradores'},{id:'c8',n:'Outros custos'},{id:'c9',n:'Impostos'},{id:'c10',n:'Frete'}]; }
-function defXcats(){ return [{id:'x1',n:'Pró-labore'},{id:'x2',n:'Aluguel'},{id:'x3',n:'Energia e água'},{id:'x4',n:'Marketing'},{id:'x5',n:'Frete e entregas'},{id:'x6',n:'Impostos e taxas'},{id:'x7',n:'Outros gastos'}]; }
+var OLDX=['Pró-labore','Aluguel','Energia e água','Marketing','Frete e entregas','Impostos e taxas','Outros gastos'];
+function defXcats(){ return ['Energia','Água','Seguro','Comida','Água mineral','Aluguel','Pró-labore','Marketing','Embalagens','Material de costura e reparos','Manutenção de máquinas','Internet e telefone','Transporte','Outros gastos'].map(function(n,i){ return {id:'x'+(i+1),n:n}; }); }
 function freshState(){
   return {v:4, d:{}, dm:{}, prods:[{id:'p1',n:'',price:null,ref:'total'}], cats:defCats(), xcats:defXcats(),
     m:MESES.map(blankMonth), meta:{fat:null,lucro:null}, mp:22, cresc:10};
@@ -527,6 +528,9 @@ function sanitize(d){
     readMap(s.u,t.u); readMap(s.g,t.g); readMap(s.x,t.x);
     if(oldDefaultProds && t.u.p2!=null){ t.u.p1=num(t.u.p1)+t.u.p2; delete t.u.p2; }
     if(!Array.isArray(d.xcats) && s.pro!=null && !isNaN(+s.pro)) t.x.x1=+s.pro; } }
+  var xUsed=function(id){ return f.m.some(function(m){return m.x[id]!=null;}) || Object.keys(f.d).some(function(k){return f.d[k].x[id]!=null;}); };
+  if(f.xcats.length===7 && f.xcats.every(function(c,i){return c.id==='x'+(i+1) && c.n===OLDX[i];}) && !f.xcats.some(function(c){return xUsed(c.id);})) f.xcats=defXcats();
+  else defXcats().forEach(function(c){ if(!f.xcats.some(function(z){return z.n.trim().toLowerCase()===c.n.toLowerCase();})){ var id=c.id; while(f.xcats.some(function(z){return z.id===id;})) id='x'+Math.random().toString(36).slice(2,7); f.xcats.push({id:id,n:c.n}); } });
   var OLD=['Aluguel','Equipe','Marketing','Frete e logística','Impostos e taxas','Outros'];
   if(f.cats.length===6 && f.cats.every(function(c,i){return c.id==='c'+(i+1) && c.n===OLD[i];}) && !f.m.some(function(m){return Object.keys(m.g).length>0;})) f.cats=defCats();
   if(!(d.v>=4)){ [['c9','Impostos'],['c10','Frete']].forEach(function(a){ if(!f.cats.some(function(c){return c.id===a[0]||c.n.trim().toLowerCase()===a[1].toLowerCase();})) f.cats.push({id:a[0],n:a[1]}); }); }
