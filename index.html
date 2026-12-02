@@ -240,6 +240,38 @@ html,body{max-width:100%;overflow-x:clip}
 }
 @media (prefers-reduced-motion: no-preference){.goal .fill{transition:width .4s ease}}
 @media (forced-colors:active){.card.hero{border-color:Highlight}.goal .fill{background:Highlight}}
+/* lançar / mês / cadastros */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.seg button{min-height:48px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;font:inherit;font-weight:600;cursor:pointer;padding:6px}
+.seg button.on{background:var(--accent,#1f6f5c);color:#fff;border-color:transparent}
+.daybar{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.daybar input[type=date]{flex:1;min-width:0;min-height:44px}
+.daybar .btn{min-height:44px}
+.add .fld{display:block;margin-bottom:10px}
+.add select,.add input{width:100%;min-height:48px;font-size:16px}
+.calc{min-height:1.2em;color:var(--muted);font-size:.875rem;margin:0 0 8px}
+.addmsg{margin:8px 0 0;min-height:1.2em;font-size:.875rem;color:var(--muted)}
+.line{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.line:first-child{border-top:0}
+.line .nm{min-width:0;overflow-wrap:anywhere}
+.line .sub{color:var(--muted);font-size:.8125rem}
+.line .val{display:flex;align-items:center;gap:4px}
+.line .val input{width:90px;min-height:40px;text-align:right;font-size:16px}
+.line .x,.crow .x{min-width:40px;min-height:40px;border:0;background:none;font-size:1.4rem;color:var(--muted);cursor:pointer}
+.chip{font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--line);white-space:nowrap}
+.chip.t-u{background:#d9efe6;color:#14513f}.chip.t-g{background:#fde7c8;color:#6b3f06}.chip.t-x{background:#f6d7da;color:#7a1f2a}
+.line.dl{grid-template-columns:1fr auto;}
+.line.dl.cur{font-weight:700}
+.dsum{display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:10px;border-top:2px solid var(--line);font-size:.875rem}
+.dsum .res{flex-basis:100%;font-size:1rem}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.row .sub{grid-column:1;color:var(--muted);font-size:.8125rem}.row b{grid-row:1;grid-column:2}
+.empty{color:var(--muted);margin:6px 0}
+.crow{display:flex;gap:6px;margin-bottom:8px}
+.crow .nm{flex:1;min-width:0}.crow .pr{width:110px}
+.crow input{min-height:44px;font-size:16px}
+details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+@media(max-width:480px){.line{grid-template-columns:auto 1fr auto}.line .sub{grid-column:1/3}.line .x{grid-row:1;grid-column:3}.line .val{grid-column:1/4}}
 </style>
 </head>
 <body>
@@ -262,34 +294,67 @@ html,body{max-width:100%;overflow-x:clip}
 <header>
   <div>
     <h1>Gestão de Vendas e Controle</h1>
-    <p class="sub">Começa em dezembro de 2026. Lance por dia ou por mês e o painel se atualiza sozinho.</p>
+    <p class="sub">Lance vendas, custos e gastos do dia. O painel se atualiza sozinho.</p>
   </div>
   <div class="hright">
-    <div class="prefs" role="group" aria-label="Aparência">
-      <button class="btn sm" id="btn-out" type="button">Sair</button>
-      <label>Tema<select id="p-theme"><option value="">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
-      <label>Texto<select id="p-size"><option value="">Padrão</option><option value="lg">Grande</option><option value="xl">Maior</option></select></label>
-    </div>
+    <button class="btn sm" id="btn-out" type="button">Sair</button>
     <div class="status" id="status" role="status" aria-live="polite"><i aria-hidden="true"></i><span>Carregando…</span></div>
   </div>
 </header>
 <nav role="tablist" aria-label="Seções">
-  <button role="tab" id="tab-painel" aria-selected="true" aria-controls="v-painel" data-view="painel">Painel</button>
-  <button role="tab" id="tab-lanc" aria-selected="false" aria-controls="v-lanc" tabindex="-1" data-view="lanc">Lançamentos</button>
+  <button role="tab" id="tab-lancar" aria-selected="true" aria-controls="v-lancar" data-view="lancar">Lançar</button>
+  <button role="tab" id="tab-painel" aria-selected="false" aria-controls="v-painel" tabindex="-1" data-view="painel">Painel</button>
+  <button role="tab" id="tab-mes" aria-selected="false" aria-controls="v-mes" tabindex="-1" data-view="mes">Mês</button>
+  <button role="tab" id="tab-cad" aria-selected="false" aria-controls="v-cad" tabindex="-1" data-view="cad">Cadastros</button>
 </nav>
 
 <main id="main" tabindex="-1">
-<section class="view" id="v-painel" role="tabpanel" aria-labelledby="tab-painel">
-  <div class="banner" id="banner" hidden>
-    <p>Ainda não há lançamentos de 2027. Vá em <b>Lançamentos</b>, descreva os produtos, informe preço e unidades vendidas. Ou veja o painel com uma projeção baseada em 2026, que você troca pelos valores reais depois.</p>
-    <button class="btn pri" id="btn-proj0" type="button">Ver com projeção de 2026 (+10%)</button>
+
+<!-- ===== LANÇAR ===== -->
+<section class="view" id="v-lancar" role="tabpanel" aria-labelledby="tab-lancar">
+  <div class="daybar">
+    <button class="btn" type="button" id="d-prev" aria-label="Dia anterior">◀</button>
+    <input class="inp" type="date" id="d-date" min="2026-12-01" max="2027-12-31" aria-label="Data do lançamento">
+    <button class="btn" type="button" id="d-next" aria-label="Dia seguinte">▶</button>
+    <button class="btn" type="button" id="d-today">Hoje</button>
   </div>
+  <p class="note" id="d-info" aria-live="polite"></p>
+
+  <div class="panel add">
+    <h2>Novo lançamento</h2>
+    <div class="seg" role="radiogroup" aria-label="Tipo de lançamento">
+      <button type="button" role="radio" aria-checked="true" data-type="u" class="on">Venda</button>
+      <button type="button" role="radio" aria-checked="false" data-type="g">Custo de insumo</button>
+      <button type="button" role="radio" aria-checked="false" data-type="x">Gasto</button>
+    </div>
+    <label class="fld">Item<select id="a-item"></select></label>
+    <div id="a-new" hidden>
+      <label class="fld">Nome<input class="inp" id="a-name" autocomplete="off" placeholder="Descreva"></label>
+      <label class="fld" id="a-pricew">Preço unitário (R$)<input class="inp" id="a-price" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+    </div>
+    <label class="fld"><span id="a-vlabel">Quantidade vendida</span><input class="inp big" id="a-val" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+    <p class="calc" id="a-calc" aria-live="polite"></p>
+    <button class="btn pri bigbtn" id="a-add" type="button">Adicionar</button>
+    <p class="note" id="a-msg" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="panel">
+    <h2>Lançado em <span id="d-title"></span></h2>
+    <div id="d-list"></div>
+    <div class="eq" id="d-sum" aria-live="polite"></div>
+  </div>
+
+  <details class="more"><summary>Últimos dias lançados</summary><div id="d-days"></div></details>
+</section>
+
+<!-- ===== PAINEL ===== -->
+<section class="view" id="v-painel" role="tabpanel" aria-labelledby="tab-painel" hidden>
   <div class="bar">
     <label>Mês<select id="f-mes" aria-label="Filtrar por mês"></select></label>
     <label>Produto<select id="f-prod" aria-label="Filtrar por produto"><option value="">Todos</option></select></label>
     <button class="btn" id="f-reset" type="button">Limpar filtros</button>
   </div>
-  <p class="note" id="prod-note" hidden>Com um produto escolhido, as cartas de vendas e os gráficos de vendas mostram só ele. Custos, gastos e lucro total continuam somando todos os produtos.</p>
+  <p class="note" id="prod-note" hidden>Com um produto escolhido, as cartas e gráficos de vendas mostram só ele. Custos, gastos e lucro total continuam somando todos os produtos.</p>
 
   <div class="panel summary">
     <h2 id="h-resumo">Resumo automático</h2>
@@ -297,126 +362,90 @@ html,body{max-width:100%;overflow-x:clip}
     <ul id="insights"></ul>
   </div>
 
-  <div class="group">Vendas</div>
-  <div class="cards" id="cards-vendas"></div>
-  <div class="group">Custos, gastos e lucro total</div>
-  <div class="cards" id="cards-caixa"></div>
-
-  <div class="grid2">
-    <div class="panel"><h2>Faturamento e lucro por mês</h2><div class="ch" id="ch-fat"></div></div>
-    <div class="panel"><h2>Unidades vendidas por mês</h2><div class="ch" id="ch-un"></div></div>
-    <div class="panel"><h2>Lucro total por mês e acumulado</h2><div class="ch" id="ch-res"></div></div>
-    <div class="panel"><h2>Faturamento acumulado no ano</h2><div class="ch" id="ch-mar"></div></div>
-    <div class="panel"><h2>Custos de produção por item</h2><div class="ch" id="ch-gas"></div></div>
-    <div class="panel"><h2>Gastos por tipo</h2><div class="ch" id="ch-gx"></div></div>
-    <div class="panel"><h2>Produtos que mais vendem</h2><div class="ch" id="ch-prod"></div></div>
-    <div class="panel"><h2>Metas do ano</h2><div class="goal" id="goals"></div></div>
-  </div>
-  <details><summary>Como os números são calculados</summary>
-    <p>Faturamento = unidades vendidas × preço unitário de cada produto. Lucro aproximado = faturamento × margem aproximada (22% por padrão, editável em Lançamentos). Custos de produção são os valores que você lança por item (malha, aviamentos, costura e outros). Gastos são as demais despesas do negócio (pró-labore, aluguel e outras). Lucro total = faturamento − custos de produção − gastos. É o valor que sobra e pode ir para investimentos ou imprevistos. Custo por item = custos de produção ÷ itens vendidos.</p>
-  </details>
-</section>
-
-<section class="view" id="v-lanc" role="tabpanel" aria-labelledby="tab-lanc" hidden>
-  <p class="note">Preencha só o que já aconteceu. Meses sem lançamento ficam fora dos cálculos. Aceita vírgula e ponto (1.250,50). Tudo é salvo automaticamente. Cada tabela mensal tem o seu próprio seletor de mês para você avançar quando fechar o mês.</p>
-
-  <div class="panel sec cad">
-    <div class="sechead">
-      <h2><span class="badge">Cadastro</span> Produtos e preço unitário</h2>
-      <button class="btn" id="add-prod" type="button">+ Novo produto</button>
-    </div>
-    <p class="note">Descreva cada mercadoria (por exemplo "Camiseta oversized preta") e informe o preço de venda de uma unidade. Pode cadastrar quantos produtos precisar. Esta tabela é só o cadastro: os produtos daqui aparecem automaticamente nas tabelas mensais abaixo, onde você lança as unidades.</p>
-    <div class="tw"><table id="t-prods"></table></div>
-    <div class="tools" style="margin-top:12px">
-      <label>Margem de lucro aproximada (%)<input class="inp" id="m-mp" inputmode="decimal" autocomplete="off"></label>
-      <p class="note" style="margin:0;max-width:460px">O lucro aproximado de cada mês é esse percentual do faturamento. Troque se a sua margem for outra.</p>
-    </div>
-  </div>
-
-  <div class="panel sec daily">
-    <h2><span class="badge">Dia a dia</span> Lançamento diário</h2>
-    <p class="note">Escolha o dia e lance o que aconteceu nele: unidades vendidas, custos e gastos. O faturamento e o lucro são calculados sozinhos e os totais do mês, nas tabelas abaixo, passam a ser a soma dos dias lançados. Você não precisa somar nada no fim do mês.</p>
-    <div class="mnav">
-      <button class="btn" type="button" id="d-prev" aria-label="Dia anterior">◀ Dia anterior</button>
-      <label>Data<input class="inp" type="date" id="d-date" min="2026-12-01" max="2027-12-31"></label>
-      <button class="btn" type="button" id="d-today">Hoje</button>
-      <button class="btn pri" type="button" id="d-next" aria-label="Dia seguinte">Dia seguinte ▶</button>
-    </div>
-    <p class="note" id="d-info" aria-live="polite"></p>
-    <div class="dgrid" id="d-form"></div>
-    <div class="eq" id="d-sum" aria-live="polite"></div>
-    <h3 class="h3">Dias já lançados</h3>
-    <div class="tw" style="max-height:340px;overflow:auto"><table id="t-dias"></table></div>
-  </div>
-
-  <div class="panel sec">
-    <h2>Unidades vendidas por mês</h2>
-    <p class="note">Digite quantas unidades de cada produto saíram no mês. Itens, faturamento (unidades × preço) e lucro aproximado são calculados sozinhos.</p>
-    <div class="mnav" data-nav="vendas"><button class="btn" type="button" data-step="-1" aria-label="Mês anterior">◀ Anterior</button><label>Mês nesta tabela<select data-sel aria-label="Mês exibido nesta tabela"></select></label><button class="btn pri" type="button" data-step="1" aria-label="Próximo mês">Próximo ▶</button></div>
-    <div class="tw"><table id="t-vendas"></table></div>
-    <p class="autonote">Meses marcados com ⟳ são preenchidos automaticamente pelo lançamento diário (campos destacados). Não é preciso digitar neles.</p>
-  </div>
-
-  <div class="panel sec">
-    <div class="sechead">
-      <h2>Custos de produção e insumos</h2>
-      <button class="btn" id="add-cat" type="button">+ Novo custo</button>
-    </div>
-    <p class="note">Quanto você gastou no mês em cada item da produção: malha, aviamentos, costura, apontamento, aplique, estamparia, colaboradores e o que mais precisar. Renomeie ou crie novas linhas.</p>
-    <div class="mnav" data-nav="custos"><button class="btn" type="button" data-step="-1" aria-label="Mês anterior">◀ Anterior</button><label>Mês nesta tabela<select data-sel aria-label="Mês exibido nesta tabela"></select></label><button class="btn pri" type="button" data-step="1" aria-label="Próximo mês">Próximo ▶</button></div>
-    <div class="tw"><table id="t-custos"></table></div>
-    <p class="autonote">Meses marcados com ⟳ são preenchidos automaticamente pelo lançamento diário (campos destacados). Não é preciso digitar neles.</p>
-  </div>
-
-  <div class="panel sec">
-    <div class="sechead">
-      <h2>Gastos do mês</h2>
-      <button class="btn" id="add-xcat" type="button">+ Novo gasto</button>
-    </div>
-    <p class="note">Despesas do negócio que não são produção: pró-labore, aluguel, energia, marketing e outras. No fim da tabela, o resultado que sobra (lucro total) é calculado automaticamente.</p>
-    <div class="mnav" data-nav="gastos"><button class="btn" type="button" data-step="-1" aria-label="Mês anterior">◀ Anterior</button><label>Mês nesta tabela<select data-sel aria-label="Mês exibido nesta tabela"></select></label><button class="btn pri" type="button" data-step="1" aria-label="Próximo mês">Próximo ▶</button></div>
-    <div class="tw"><table id="t-gastos"></table></div>
-    <p class="autonote">Meses marcados com ⟳ são preenchidos automaticamente pelo lançamento diário (campos destacados). Não é preciso digitar neles.</p>
-  </div>
-
-  <div class="panel sec">
-    <h2>Resultado total (lucro que sobra)</h2>
-    <p class="note">Calculado sozinho a partir das tabelas anteriores: faturamento menos custos de produção menos gastos.</p>
-    <div class="mnav" data-nav="resultado"><button class="btn" type="button" data-step="-1" aria-label="Mês anterior">◀ Anterior</button><label>Mês nesta tabela<select data-sel aria-label="Mês exibido nesta tabela"></select></label><button class="btn pri" type="button" data-step="1" aria-label="Próximo mês">Próximo ▶</button></div>
-    <div class="tw"><table id="t-resultado"></table></div>
-    <div class="eq" id="eq" aria-live="polite">
-      <span>Faturamento <b data-y="fat">—</b></span><span aria-hidden="true">−</span>
-      <span>Custos de produção <b data-y="gtot">—</b></span><span aria-hidden="true">−</span>
-      <span>Gastos <b data-y="xtot">—</b></span><span aria-hidden="true">=</span>
-      <span class="res">Lucro total do ano <b data-y="sobra">—</b></span>
-      <span style="color:var(--muted);flex-basis:100%">Esse valor pode ser usado para investimentos ou imprevistos.</span>
-    </div>
-  </div>
+  <div class="cards main" id="cards-caixa"></div>
 
   <div class="panel sec">
     <h2>Lucro disponível no ano</h2>
-    <p class="note">Total que sobra depois de tirar custos de produção e gastos, somando mês a mês. É o valor que você tem para investimentos ou imprevistos.</p>
+    <p class="note">Total que sobra depois de tirar custos de produção e gastos, somando mês a mês. É o valor para investimentos ou imprevistos.</p>
     <div class="donutbox"><div id="donut" class="donut"></div><div class="dleg" id="dleg"></div></div>
   </div>
 
-  <div class="panel sec">
-    <h2>Metas de 2027</h2>
+  <details class="more"><summary>Mais indicadores</summary><div class="cards" id="cards-vendas"></div></details>
+  <details class="more"><summary>Gráficos por mês</summary>
+    <div class="grid2">
+      <div class="panel"><h2>Faturamento e lucro por mês</h2><div class="ch" id="ch-fat"></div></div>
+      <div class="panel"><h2>Unidades vendidas por mês</h2><div class="ch" id="ch-un"></div></div>
+      <div class="panel"><h2>Lucro total por mês e acumulado</h2><div class="ch" id="ch-res"></div></div>
+      <div class="panel"><h2>Faturamento acumulado no ano</h2><div class="ch" id="ch-mar"></div></div>
+    </div>
+  </details>
+  <details class="more"><summary>Custos, gastos e produtos</summary>
+    <div class="grid2">
+      <div class="panel"><h2>Custos de produção por item</h2><div class="ch" id="ch-gas"></div></div>
+      <div class="panel"><h2>Gastos por tipo</h2><div class="ch" id="ch-gx"></div></div>
+      <div class="panel"><h2>Produtos que mais vendem</h2><div class="ch" id="ch-prod"></div></div>
+    </div>
+  </details>
+  <details class="more"><summary>Metas do ano</summary><div class="goal" id="goals"></div></details>
+  <details class="more"><summary>Como os números são calculados</summary>
+    <p>Faturamento = unidades vendidas × preço unitário de cada produto. Lucro aproximado = faturamento × margem aproximada (22% por padrão, editável em Cadastros). Custos de insumo são o que você lança como custo (malha, aviamentos, costura, impostos, frete e outros). Gastos são as demais despesas (pró-labore, aluguel e outras). Lucro total = faturamento − custos de insumo − gastos. É o valor que sobra e pode ir para investimentos ou imprevistos. Custo por item = custos ÷ itens vendidos.</p>
+  </details>
+</section>
+
+<!-- ===== MÊS ===== -->
+<section class="view" id="v-mes" role="tabpanel" aria-labelledby="tab-mes" hidden>
+  <div class="daybar">
+    <button class="btn" type="button" id="m-prev" aria-label="Mês anterior">◀</button>
+    <select id="m-sel" aria-label="Mês"></select>
+    <button class="btn" type="button" id="m-next" aria-label="Próximo mês">▶</button>
+  </div>
+  <div class="cards main" id="m-cards"></div>
+  <div class="panel"><h2>Vendas por produto</h2><div class="rows" id="m-vendas"></div></div>
+  <div class="panel"><h2>Custos de insumo</h2><div class="rows" id="m-custos"></div></div>
+  <div class="panel"><h2>Gastos</h2><div class="rows" id="m-gastos"></div></div>
+</section>
+
+<!-- ===== CADASTROS ===== -->
+<section class="view" id="v-cad" role="tabpanel" aria-labelledby="tab-cad" hidden>
+  <div class="panel cad">
+    <div class="sechead"><h2><span class="badge">Cadastro</span> Produtos e preço unitário</h2></div>
+    <p class="note">Descreva cada mercadoria e o preço de uma unidade. Sem limite de produtos. Eles aparecem em "Lançar" para você registrar as vendas.</p>
+    <div class="crows" id="c-prods"></div>
+    <button class="btn" id="add-prod" type="button">+ Novo produto</button>
+  </div>
+  <div class="panel">
+    <div class="sechead"><h2>Custos de insumo</h2></div>
+    <p class="note">Malha, aviamentos, costura, estamparia, impostos, frete e o que mais precisar.</p>
+    <div class="crows" id="c-cats"></div>
+    <button class="btn" id="add-cat" type="button">+ Novo custo</button>
+  </div>
+  <div class="panel">
+    <div class="sechead"><h2>Tipos de gasto</h2></div>
+    <p class="note">Pró-labore, aluguel, energia, marketing e outros gastos do negócio. Não lance o mesmo valor em custo e em gasto.</p>
+    <div class="crows" id="c-xcats"></div>
+    <button class="btn" id="add-xcat" type="button">+ Novo gasto</button>
+  </div>
+  <div class="panel">
+    <h2>Margem e metas</h2>
     <div class="metas">
+      <label>Margem de lucro aproximada (%)<input class="inp" id="m-mp" inputmode="decimal" autocomplete="off"></label>
       <label>Meta de faturamento do ano (R$)<input class="inp" id="m-fat" inputmode="decimal" data-meta="fat" autocomplete="off"></label>
       <label>Meta de lucro total do ano (R$)<input class="inp" id="m-lucro" inputmode="decimal" data-meta="lucro" autocomplete="off"></label>
     </div>
   </div>
-
-  <div class="panel sec">
-    <h2>Ferramentas</h2>
-    <div class="tools">
-      <label>Crescimento sobre 2026 (%)<input class="inp" id="t-cresc" inputmode="decimal" autocomplete="off"></label>
-      <button class="btn" id="btn-proj" type="button">Preencher unidades com projeção de 2026</button>
+  <div class="panel">
+    <h2>Aparência e dados</h2>
+    <div class="prefs" role="group" aria-label="Aparência">
+      <label>Tema<select id="p-theme"><option value="">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
+      <label>Texto<select id="p-size"><option value="">Padrão</option><option value="lg">Grande</option><option value="xl">Maior</option></select></label>
+    </div>
+    <div class="tools" style="margin-top:12px">
       <button class="btn warn" id="btn-clear" type="button">Apagar todos os lançamentos</button>
     </div>
-    <p class="note" style="margin:10px 0 0" id="tools-msg" aria-live="polite">A projeção preenche as unidades do primeiro produto com o total de 2026 mais o crescimento escolhido e, se o preço estiver em branco, usa o ticket médio de 2026. Custos e gastos não mudam.</p>
+    <p class="note" style="margin:10px 0 0" id="tools-msg" aria-live="polite">Apagar remove só os lançamentos. Produtos, custos, gastos e metas continuam.</p>
   </div>
 </section>
+</main>
 </main>
 </div>
 
@@ -475,7 +504,7 @@ function freshState(){
     m:MESES.map(blankMonth), meta:{fat:null,lucro:null}, mp:22, cresc:10};
 }
 var S = freshState();
-var UI = {view:'painel', mes:'', prod:'', focus:{vendas:'',custos:'',gastos:'',resultado:''}, touched:{}};
+var UI = {view:'lancar',day:null, mes:'', prod:'', focus:{vendas:'',custos:'',gastos:'',resultado:''}, touched:{}};
 var readOnly = false;
 
 function mapCats(arr){ return arr.filter(function(c){return c&&c.id;}).map(function(c){return {id:String(c.id),n:String(c.n==null?'':c.n)};}); }
@@ -565,79 +594,50 @@ function doSave(){
     else setStatus('','Salvo na sua conta');
   },function(){ setStatus('off','Sem internet. Seus dados estão neste aparelho e serão enviados no próximo lançamento.'); });
 }
-function lockInputs(){ document.querySelectorAll('#v-lanc input, #v-lanc .btn, #btn-proj0').forEach(function(el){ el.disabled=true; }); }
+function lockInputs(){ document.querySelectorAll('#v-lancar input, #v-lancar select, #v-lancar .btn, #v-cad input, #v-cad .btn').forEach(function(el){ el.disabled=true; }); }
 
-/* ---------- tabelas de lançamento (meses em colunas) ---------- */
-function mHead(first,extra){
-  var h='<thead><tr><th scope="col">'+first+'</th>';
-  MESES.forEach(function(n,i){ h+='<th scope="col" data-col="'+i+'"><abbr title="'+n+'">'+ABR[i]+'</abbr></th>'; });
-  return h+'<th scope="col" class="y" data-col="y">Total</th></tr></thead>';
-}
-function inCell(i,kind,key,val,label){
-  return '<td data-col="'+i+'"><input inputmode="decimal" autocomplete="off" data-mi="'+i+'" data-'+kind+'="'+esc(key)+'" value="'+esc(fmtIn(val))+'" aria-label="'+esc(label+', '+MESES[i])+'"'+(S.dm[i]?' readonly title="Soma dos lançamentos diários"':'')+'></td>';
-}
-function calcRow(label,key,cls,yKey){
-  var h='<tr'+(cls?' class="'+cls+'"':'')+'><td>'+label+'</td>';
-  for(var i=0;i<N;i++) h+='<td class="calc" data-col="'+i+'" data-c="'+key+'" data-mi="'+i+'">—</td>';
-  return h+'<td class="calc y" data-col="y" data-y="'+(yKey||key)+'">—</td></tr>';
-}
-function buildTables(){
-  // produtos
-  var h='<thead><tr><th scope="col">Descrição do produto</th><th scope="col">Preço unitário (R$)</th><th scope="col">Itens vendidos no ano (auto)</th><th scope="col"><span class="sr">Remover</span></th></tr></thead><tbody>';
-  S.prods.forEach(function(p,i){
-    h+='<tr><td class="nm" style="display:table-cell"><input class="wide" data-prod="'+esc(p.id)+'" value="'+esc(p.n)+'" placeholder="Descreva o produto" aria-label="Descrição do produto '+(i+1)+'"></td>'
-      +'<td><input inputmode="decimal" autocomplete="off" data-price="'+esc(p.id)+'" value="'+esc(fmtIn(p.price))+'" placeholder="0,00" aria-label="Preço unitário do produto '+(i+1)+'"></td>'
-      +'<td class="calc" data-pt="'+esc(p.id)+'">—</td>'
-      +'<td><button class="x" type="button" data-rmp="'+esc(p.id)+'" title="Remover produto" aria-label="Remover produto '+esc(pname(p,i))+'">×</button></td></tr>'; });
-  h+='<tr class="sum"><td>Itens vendidos no geral</td><td></td><td data-y="itens">—</td><td></td></tr></tbody>';
-  $('t-prods').innerHTML=h;
+var DMIN='2026-12-01', DMAX='2027-12-31';
+function pad2(n){ return n<10?'0'+n:''+n; }
+function monthOfDate(ds){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ds)); if(!m) return -1; var y=+m[1], mo=+m[2], dy=+m[3]; if(mo<1||mo>12||dy<1||dy>31) return -1; if(y===2026&&mo===12) return 0; if(y===2027) return mo; return -1; }
+function todayStr(){ var t=new Date(); return t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate()); }
+function clampDay(ds){ if(monthOfDate(ds)<0) return ds<DMIN?DMIN:DMAX; return ds; }
+function shiftDay(ds,n){ var p=ds.split('-'), d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n)); return clampDay(d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate())); }
+function brDate(ds){ var p=ds.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
 
-  // unidades por mês
-  h=mHead('Produto')+'<tbody>';
-  S.prods.forEach(function(p,j){
-    h+='<tr><td data-pn="'+esc(p.id)+'">'+esc(pname(p,j))+'</td>';
-    for(var i=0;i<N;i++) h+=inCell(i,'u',p.id,S.m[i].u[p.id],'Unidades de '+pname(p,j));
-    h+='<td class="calc y" data-col="y" data-ry="u" data-id="'+esc(p.id)+'">—</td></tr>'; });
-  h+=calcRow('Itens no mês (auto)','itens','sum','itens')+calcRow('Faturamento (auto)','fat','sum')+calcRow('Lucro aprox. (auto)','lucro','sum')+'</tbody>';
-  $('t-vendas').innerHTML=h;
-
-  // custos de produção
-  h=mHead('Custo de produção')+'<tbody>';
-  S.cats.forEach(function(c){
-    h+='<tr><td class="nm"><input class="wide" data-cat="'+esc(c.id)+'" value="'+esc(c.n)+'" placeholder="Nome do custo" aria-label="Nome do custo"><button class="x" type="button" data-rm="'+esc(c.id)+'" title="Remover custo" aria-label="Remover custo '+esc(c.n)+'">×</button></td>';
-    for(var i=0;i<N;i++) h+=inCell(i,'g',c.id,S.m[i].g[c.id],'Custo com '+(c.n||'item'));
-    h+='<td class="calc y" data-col="y" data-ry="g" data-id="'+esc(c.id)+'">—</td></tr>'; });
-  h+=calcRow('Total de custos (auto)','gtot','sum')+calcRow('Custo por item (auto)','cpi','sum')+'</tbody>';
-  $('t-custos').innerHTML=h;
-
-  // gastos + resultado
-  h=mHead('Gasto')+'<tbody>';
-  S.xcats.forEach(function(c){
-    h+='<tr><td class="nm"><input class="wide" data-xcat="'+esc(c.id)+'" value="'+esc(c.n)+'" placeholder="Nome do gasto" aria-label="Nome do gasto"><button class="x" type="button" data-rmx="'+esc(c.id)+'" title="Remover gasto" aria-label="Remover gasto '+esc(c.n)+'">×</button></td>';
-    for(var i=0;i<N;i++) h+=inCell(i,'x',c.id,S.m[i].x[c.id],'Gasto com '+(c.n||'item'));
-    h+='<td class="calc y" data-col="y" data-ry="x" data-id="'+esc(c.id)+'">—</td></tr>'; });
-  h+=calcRow('Total de gastos (auto)','xtot','sum')+'</tbody>';
-  $('t-gastos').innerHTML=h;
-  h=mHead('Resultado')+'<tbody>'+calcRow('Faturamento (auto)','fat')+calcRow('− Custos de produção (auto)','gtot')+calcRow('− Gastos (auto)','xtot')+calcRow('= Lucro total que sobra (auto)','sobra','hl')+'</tbody>';
-  $('t-resultado').innerHTML=h;
-
-  $('m-fat').value=fmtIn(S.meta.fat); $('m-lucro').value=fmtIn(S.meta.lucro); $('m-mp').value=fmtIn(S.mp);
-  $('t-cresc').value=fmtIn(S.cresc);
-  buildDaily(); renderDays(); refreshDerived(); applyFocus();
-  if(readOnly) lockInputs();
+function emptyDay(){ return {u:{},g:{},x:{}}; }
+function materialize(i){
+  var days=Object.keys(S.d).filter(function(k){ return monthOfDate(k)===i; });
+  if(!days.length){ if(S.dm[i]){ S.m[i]=blankMonth(); delete S.dm[i]; } return; }
+  var m=blankMonth();
+  days.forEach(function(k){ var dd=S.d[k]; ['u','g','x'].forEach(function(t){ Object.keys(dd[t]).forEach(function(id){ m[t][id]=(m[t][id]||0)+dd[t][id]; }); }); });
+  S.m[i]=m; S.dm[i]=true;
 }
-function applyFocus(){
-  var la=0; for(var q=0;q<N;q++) if(has(q)) la=q;
-  Object.keys(UI.focus).forEach(function(k){
-    var cm=monthOfDate(todayStr()); if(cm<0) cm=todayStr()<DMIN?0:N-1;
-    if(!UI.touched[k] && window.innerWidth<720) UI.focus[k]=String(cm);
-    var f=UI.focus[k], tb=$(k==='vendas'?'t-vendas':k==='custos'?'t-custos':k==='gastos'?'t-gastos':'t-resultado');
-    var sel=document.querySelector('.mnav[data-nav="'+k+'"] select'); if(sel) sel.value=f;
-    tb.querySelectorAll('thead th[data-col]').forEach(function(th){ th.classList.toggle('auto', th.dataset.col!=='y' && !!S.dm[+th.dataset.col]); });
-    tb.querySelectorAll('[data-col]').forEach(function(el){ el.classList.toggle('colhide', f!=='' && el.dataset.col!==f && el.dataset.col!=='y'); });
-  });
+function purgeDays(kind,id){
+  Object.keys(S.d).forEach(function(k){ delete S.d[k][kind][id]; });
+  Object.keys(S.dm).forEach(function(i){ materialize(+i); });
 }
-function setAll(sel,txt){ document.querySelectorAll(sel).forEach(function(el){ el.textContent=txt; }); }
+function dayTotals(dd){
+  var r={it:0,fa:0,g:0,x:0};
+  S.prods.forEach(function(p){ var q=num(dd.u[p.id]); r.it+=q; r.fa+=q*num(p.price); });
+  S.cats.forEach(function(c){ r.g+=num(dd.g[c.id]); }); S.xcats.forEach(function(c){ r.x+=num(dd.x[c.id]); });
+  r.lu=lucroOf(r.fa); r.so=r.fa-r.g-r.x; return r;
+}
+
+function confirmRemove(btn,used,msg,doIt){
+  if(used && btn.dataset.sure!=='1'){ btn.dataset.sure='1'; btn.textContent='apagar?'; btn.title=msg; setTimeout(function(){ if(btn.isConnected){ btn.dataset.sure=''; btn.textContent='×'; } },3500); return; }
+  doIt();
+}
+
+var armed=null;
+function arm(btn,txt,fn){
+  if(readOnly) return;
+  if(armed===btn){ armed=null; btn.textContent=btn.dataset.label; fn(); return; }
+  if(armed){ armed.textContent=armed.dataset.label; }
+  armed=btn; btn.dataset.label=btn.dataset.label||btn.textContent; btn.textContent=txt;
+  setTimeout(function(){ if(armed===btn){ armed=null; btn.textContent=btn.dataset.label; } },4000);
+}
+
+
 function renderDonut(){
   var el=$('donut'), lg=$('dleg'); if(!el||!window.d3) return;
   var F=0,G=0,X=0,last=-1; for(var i=0;i<N;i++){ if(!has(i)) continue; last=i; F+=fatMes(i); G+=custosMes(i); X+=despMes(i); }
@@ -660,206 +660,245 @@ function renderDonut(){
   lg.innerHTML=rows.map(function(p){ return '<div><span>'+(p.c?'<i style="background:'+p.c+'"></i>':'')+esc(p.n)+'</span><b>'+p.v+'</b></div>'; }).join('')
     +'<div style="color:var(--muted);font-size:.8125rem;display:block">'+(last<0?'Preencha as tabelas para ver o total.':'Somado de janeiro até '+MESES[last]+'. Atualiza a cada lançamento.')+(neg?' Atenção: custos e gastos superam o faturamento.':'')+'</div>';
 }
-function refreshDerived(){
-  var Y={itens:0,fat:0,lucro:0,gtot:0,xtot:0,sobra:0}, RU={}, RG={}, RX={};
-  MESES.forEach(function(_,i){
-    var m=S.m[i], act=has(i), it=unitsMes(i), fa=fatMes(i), lu=lucroOf(fa), g=custosMes(i), x=despMes(i), so=fa-g-x;
-    var v={itens:it>0?nf0.format(it):'—', fat:fa>0?brl(fa):'—', lucro:fa>0?brl(lu):'—', gtot:act?brl(g):'—', xtot:act?brl(x):'—', sobra:act?brl(so):'—', cpi:(g>0&&it>0)?'R$ '+nf2.format(g/it):'—'};
-    Object.keys(v).forEach(function(k){ setAll('[data-c="'+k+'"][data-mi="'+i+'"]',v[k]); });
-    Y.itens+=it; Y.fat+=fa; Y.lucro+=lu; Y.gtot+=g; Y.xtot+=x; Y.sobra+=so;
-    S.prods.forEach(function(p){ RU[p.id]=(RU[p.id]||0)+num(m.u[p.id]); });
-    S.cats.forEach(function(c){ RG[c.id]=(RG[c.id]||0)+num(m.g[c.id]); });
-    S.xcats.forEach(function(c){ RX[c.id]=(RX[c.id]||0)+num(m.x[c.id]); });
-  });
-  setAll('[data-y="itens"]',nf0.format(Y.itens)); setAll('[data-y="fat"]',brl(Y.fat)); setAll('[data-y="lucro"]',brl(Y.lucro));
-  setAll('[data-y="gtot"]',brl(Y.gtot)); setAll('[data-y="xtot"]',brl(Y.xtot)); setAll('[data-y="sobra"]',brl(Y.sobra));
-  setAll('[data-y="cpi"]',Y.gtot>0&&Y.itens>0?'R$ '+nf2.format(Y.gtot/Y.itens):'—');
-  S.prods.forEach(function(p){ var t=nf0.format(RU[p.id]||0); document.querySelectorAll('[data-pt="'+p.id+'"],[data-ry="u"][data-id="'+p.id+'"]').forEach(function(el){ el.textContent=t; }); });
-  S.cats.forEach(function(c){ setAll('[data-ry="g"][data-id="'+c.id+'"]',brl(RG[c.id]||0)); });
-  S.xcats.forEach(function(c){ setAll('[data-ry="x"][data-id="'+c.id+'"]',brl(RX[c.id]||0)); });
-  renderDonut();
-}
 
-/* ---------- eventos de lançamento ---------- */
-document.addEventListener('input',function(e){
-  var el=e.target; if(!el.closest || !el.closest('#v-lanc')) return;
-  var d=el.dataset;
-  if(d.mi!=null){
-    var i=+d.mi; if(S.dm[i]) return; var v=parseNum(el.value), bag=d.g!=null?S.m[i].g:d.u!=null?S.m[i].u:S.m[i].x, key=d.g!=null?d.g:d.u!=null?d.u:d.x;
-    if(v==null) delete bag[key]; else bag[key]=v;
-    refreshDerived(); queueSave();
-  } else if(d.meta){ S.meta[d.meta]=parseNum(el.value); queueSave(); }
-  else if(d.price){ var pp=prodById(d.price); if(pp){ pp.price=parseNum(el.value); refreshDerived(); queueSave(); } }
-  else if(el.id==='m-mp'){ S.mp=parseNum(el.value); refreshDerived(); queueSave(); }
-  else if(el.id==='t-cresc'){ var c=parseNum(el.value); S.cresc=c==null?0:c; queueSave(); }
-  else if(d.prod){ var pr=prodById(d.prod); if(pr){ pr.n=el.value; var th=document.querySelector('[data-pn="'+pr.id+'"]'); if(th) th.textContent=pname(pr); document.querySelectorAll('[data-dl="'+pr.id+'"]').forEach(function(q){q.textContent=pname(pr);}); buildFilters(); queueSave(); } }
-  else if(d.cat){ var cat=S.cats.filter(function(c){return c.id===d.cat;})[0]; if(cat){ cat.n=el.value; document.querySelectorAll('[data-dl="'+cat.id+'"]').forEach(function(q){q.textContent=cat.n||'Sem nome';}); queueSave(); } }
-  else if(d.xcat){ var xc=S.xcats.filter(function(c){return c.id===d.xcat;})[0]; if(xc){ xc.n=el.value; document.querySelectorAll('[data-dl="'+xc.id+'"]').forEach(function(q){q.textContent=xc.n||'Sem nome';}); queueSave(); } }
-});
-document.addEventListener('focusout',function(e){
-  var el=e.target; if(!el.closest || !el.closest('#v-lanc')) return;
-  if(el.matches('input[inputmode]')){ var v=parseNum(el.value); el.value=fmtIn(v); }
-});
-document.addEventListener('focusin',function(e){ var el=e.target; if(el.matches && el.matches('#v-lanc input[inputmode]')) setTimeout(function(){ try{el.select();}catch(x){} },0); });
-function confirmRemove(btn,used,msg,doIt){
-  if(used && btn.dataset.sure!=='1'){ btn.dataset.sure='1'; btn.textContent='apagar?'; btn.title=msg; setTimeout(function(){ if(btn.isConnected){ btn.dataset.sure=''; btn.textContent='×'; } },3500); return; }
-  doIt();
+/* ---------- lançar ---------- */
+var TYPES={u:'Venda',g:'Custo de insumo',x:'Gasto'};
+UI.view='lancar'; UI.type='u'; UI.day=clampDay(todayStr());
+function curMonth(){ var m=monthOfDate(todayStr()); return m<0?(todayStr()<DMIN?0:N-1):m; }
+UI.mmes=curMonth();
+function listFor(t){ return t==='u'?S.prods:t==='g'?S.cats:S.xcats; }
+function itemName(t,it,i){ return t==='u'?pname(it,i):(it.n&&it.n.trim()?it.n:'Sem nome'); }
+function named(it){ return !!(it.n&&it.n.trim()); }
+function uid(pfx){ return pfx+Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
+function usedItem(t,id){ return Object.keys(S.d).some(function(k){ return S.d[k][t][id]!=null; }) || S.m.some(function(m){ return m[t][id]!=null; }); }
+function createItem(t,name,price){
+  var arr=listFor(t), blank=arr.filter(function(it){ return !named(it) && !usedItem(t,it.id) && (t!=='u'||it.price==null); })[0];
+  if(blank){ blank.n=name; if(t==='u') blank.price=price; return blank; }
+  var it=t==='u'?{id:uid('p'),n:name,price:price,ref:null}:{id:uid(t==='g'?'c':'x'),n:name};
+  arr.push(it); return it;
 }
-document.addEventListener('click',function(e){
-  var t=e.target.closest?e.target.closest('button'):null; if(!t||readOnly) return;
-  if(t.dataset.rm){ var id=t.dataset.rm; confirmRemove(t,S.m.some(function(m){return m.g[id]!=null;}),'Este custo tem valores lançados. Clique de novo para remover.',function(){ S.cats=S.cats.filter(function(c){return c.id!==id;}); S.m.forEach(function(m){ delete m.g[id]; }); purgeDays('g',id); buildTables(); queueSave(); }); }
-  else if(t.dataset.rmx){ var xid=t.dataset.rmx; confirmRemove(t,S.m.some(function(m){return m.x[xid]!=null;}),'Este gasto tem valores lançados. Clique de novo para remover.',function(){ S.xcats=S.xcats.filter(function(c){return c.id!==xid;}); S.m.forEach(function(m){ delete m.x[xid]; }); purgeDays('x',xid); buildTables(); queueSave(); }); }
-  else if(t.dataset.rmp){ var pid=t.dataset.rmp; if(S.prods.length<=1){ t.title='Mantenha ao menos um produto.'; return; }
-    confirmRemove(t,S.m.some(function(m){return m.u[pid]!=null;}),'Este produto tem unidades lançadas. Clique de novo para remover.',function(){ S.prods=S.prods.filter(function(c){return c.id!==pid;}); S.m.forEach(function(m){ delete m.u[pid]; }); purgeDays('u',pid); if(UI.prod===pid) UI.prod=''; buildTables(); buildFilters(); queueSave(); }); }
-});
-function focusLast(sel){ var ins=document.querySelectorAll(sel); var last=ins[ins.length-1]; if(last){ last.scrollIntoView({block:'nearest'}); last.focus(); } }
-$('add-prod').addEventListener('click',function(){ if(readOnly) return; S.prods.push({id:'p'+Date.now().toString(36),n:'',price:null,ref:null}); buildTables(); buildFilters(); queueSave(); focusLast('#t-prods input.wide'); });
-$('add-cat').addEventListener('click',function(){ if(readOnly) return; S.cats.push({id:'c'+Date.now().toString(36),n:''}); buildTables(); queueSave(); focusLast('#t-custos input.wide'); });
-$('add-xcat').addEventListener('click',function(){ if(readOnly) return; S.xcats.push({id:'x'+Date.now().toString(36),n:''}); buildTables(); queueSave(); focusLast('#t-gastos input.wide'); });
-function project(g){
-  var tu=0, tf=0; REF.forEach(function(r){ tu+=r.pecas+r.shorts; tf+=r.fat; });
-  S.prods.forEach(function(p){ if(p.ref==='total' && p.price==null) p.price=Math.round(tf/tu*100)/100; });
-  S.m.forEach(function(m,i){ if(i===0||S.dm[i]) return; var r=REF[i-1], k=1+g/100;
-    S.prods.forEach(function(p){ if(p.ref) m.u[p.id]=Math.round((p.ref==='total'?r.pecas+r.shorts:r[p.ref])*k); }); });
+function fillItems(){
+  var sel=$('a-item'), t=UI.type, keep=sel.value;
+  sel.replaceChildren();
+  listFor(t).forEach(function(it,i){ if(!named(it)&&!usedItem(t,it.id)) return;
+    sel.add(new Option(itemName(t,it,i)+(t==='u'&&num(it.price)>0?' · R$ '+nf2.format(it.price):''),it.id)); });
+  sel.add(new Option(t==='u'?'➕ Novo produto…':t==='g'?'➕ Novo custo de insumo…':'➕ Novo gasto…','__new'));
+  var has_=Array.prototype.some.call(sel.options,function(o){return o.value===keep;});
+  sel.value=has_?keep:sel.options[0].value;
+  syncAddForm();
 }
-var armed=null;
-function arm(btn,txt,fn){
+function syncAddForm(){
+  var t=UI.type, isNew=$('a-item').value==='__new';
+  $('a-new').hidden=!isNew; $('a-pricew').hidden=t!=='u';
+  $('a-vlabel').textContent=t==='u'?'Quantidade vendida':t==='g'?'Valor do custo (R$)':'Valor do gasto (R$)';
+  $('a-val').setAttribute('aria-label',$('a-vlabel').textContent);
+  document.querySelectorAll('.seg button').forEach(function(b){ var on=b.dataset.type===t; b.classList.toggle('on',on); b.setAttribute('aria-checked',String(on)); });
+  updateCalc();
+}
+function updateCalc(){
+  var t=UI.type, v=parseNum($('a-val').value), c=$('a-calc'); c.textContent='';
+  if(t!=='u'||v==null||v<=0) return;
+  var id=$('a-item').value, price=id==='__new'?parseNum($('a-price').value):(prodById(id)||{}).price;
+  if(num(price)>0) c.textContent=nf0.format(v)+' × R$ '+nf2.format(price)+' = '+brl(v*price)+' de faturamento';
+  else c.textContent='Esse produto está sem preço. Informe o preço para calcular o faturamento.';
+}
+function amsg(t){ $('a-msg').textContent=t; }
+function addEntry(){
   if(readOnly) return;
-  if(armed===btn){ armed=null; btn.textContent=btn.dataset.label; fn(); return; }
-  if(armed){ armed.textContent=armed.dataset.label; }
-  armed=btn; btn.dataset.label=btn.dataset.label||btn.textContent; btn.textContent=txt;
-  setTimeout(function(){ if(armed===btn){ armed=null; btn.textContent=btn.dataset.label; } },4000);
+  var t=UI.type, sel=$('a-item'), v=parseNum($('a-val').value), id=sel.value, mi=monthOfDate(UI.day);
+  if(mi<0){ amsg('Essa data está fora do período do app.'); return; }
+  if(v==null||v<=0){ amsg('Digite um valor maior que zero.'); $('a-val').focus(); return; }
+  if(id==='__new'){
+    var nm=$('a-name').value.trim(); if(!nm){ amsg('Digite o nome do item.'); $('a-name').focus(); return; }
+    var pr=t==='u'?parseNum($('a-price').value):null;
+    id=createItem(t,nm,pr).id; $('a-name').value=''; $('a-price').value='';
+    buildFilters(); renderCad();
+  }
+  var dd=S.d[UI.day]||(S.d[UI.day]=emptyDay());
+  dd[t][id]=Math.round((num(dd[t][id])+v)*100)/100;
+  $('a-val').value='';
+  fillItems(); sel.value=id; syncAddForm();
+  afterDayChange(mi); renderDayList();
+  var it=listFor(t).filter(function(x){return x.id===id;})[0];
+  amsg('Adicionado: '+(t==='u'?nf0.format(v)+' × ':brl(v)+' em ')+itemName(t,it)+'.');
+  $('a-val').focus();
 }
-$('btn-proj').addEventListener('click',function(){ var b=this; arm(b,'Clique de novo para substituir as unidades',function(){ project(S.cresc); buildTables(); queueSave(); refreshAll(); $('tools-msg').textContent='Unidades preenchidas com 2026 + '+nf1.format(S.cresc)+'%. Troque pelos valores reais conforme os meses fecharem.'; }); });
-$('btn-clear').addEventListener('click',function(){ var b=this; arm(b,'Clique de novo para apagar tudo',function(){ var keep={cats:S.cats,xcats:S.xcats,prods:S.prods,meta:S.meta,cresc:S.cresc,mp:S.mp}; S=freshState(); Object.keys(keep).forEach(function(k){ S[k]=keep[k]; }); buildTables(); queueSave(); refreshAll(); $('tools-msg').textContent='Lançamentos apagados. Produtos, custos, gastos cadastrados e metas foram mantidos.'; }); });
-$('btn-proj0').addEventListener('click',function(){ project(S.cresc||10); buildTables(); queueSave(); refreshAll(); });
-
-/* ---------- lançamento diário ---------- */
-var DMIN='2026-12-01', DMAX='2027-12-31';
-function pad2(n){ return n<10?'0'+n:''+n; }
-function monthOfDate(ds){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ds)); if(!m) return -1; var y=+m[1], mo=+m[2], dy=+m[3]; if(mo<1||mo>12||dy<1||dy>31) return -1; if(y===2026&&mo===12) return 0; if(y===2027) return mo; return -1; }
-function todayStr(){ var t=new Date(); return t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate()); }
-function clampDay(ds){ if(monthOfDate(ds)<0) return ds<DMIN?DMIN:DMAX; return ds; }
-function shiftDay(ds,n){ var p=ds.split('-'), d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n)); return clampDay(d.getUTCFullYear()+'-'+pad2(d.getUTCMonth()+1)+'-'+pad2(d.getUTCDate())); }
-function brDate(ds){ var p=ds.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
-UI.day = clampDay(todayStr()); UI.lastToday = todayStr();
-function checkCalendar(){
-  var t=todayStr(); if(t===UI.lastToday) return;
-  var prevAuto = UI.day===clampDay(UI.lastToday);
-  UI.lastToday=t;
-  if(prevAuto){ UI.day=clampDay(t); }
-  Object.keys(UI.focus).forEach(function(k){ UI.touched[k]=0; });
-  buildDaily(); renderDays(); applyFocus();
-}
-setInterval(checkCalendar,60000);
-document.addEventListener('visibilitychange',function(){ if(!document.hidden) checkCalendar(); });
-window.addEventListener('focus',checkCalendar);
-function emptyDay(){ return {u:{},g:{},x:{}}; }
-function materialize(i){
-  var days=Object.keys(S.d).filter(function(k){ return monthOfDate(k)===i; });
-  if(!days.length){ if(S.dm[i]){ S.m[i]=blankMonth(); delete S.dm[i]; } return; }
-  var m=blankMonth();
-  days.forEach(function(k){ var dd=S.d[k]; ['u','g','x'].forEach(function(t){ Object.keys(dd[t]).forEach(function(id){ m[t][id]=(m[t][id]||0)+dd[t][id]; }); }); });
-  S.m[i]=m; S.dm[i]=true;
-}
-function purgeDays(kind,id){
-  Object.keys(S.d).forEach(function(k){ delete S.d[k][kind][id]; });
-  Object.keys(S.dm).forEach(function(i){ materialize(+i); });
-}
-function syncMonth(i){
-  document.querySelectorAll('input[data-mi="'+i+'"]').forEach(function(el){
-    var kind=el.dataset.u!=null?'u':el.dataset.g!=null?'g':'x', key=el.dataset[kind];
-    el.readOnly=!!S.dm[i]; if(S.dm[i]) el.title='Soma dos lançamentos diários'; else el.removeAttribute('title');
-    if(document.activeElement!==el) el.value=fmtIn(S.m[i][kind][key]);
-  });
-}
-function dayTotals(dd){
-  var r={it:0,fa:0,g:0,x:0};
-  S.prods.forEach(function(p){ var q=num(dd.u[p.id]); r.it+=q; r.fa+=q*num(p.price); });
-  S.cats.forEach(function(c){ r.g+=num(dd.g[c.id]); }); S.xcats.forEach(function(c){ r.x+=num(dd.x[c.id]); });
-  r.lu=lucroOf(r.fa); r.so=r.fa-r.g-r.x; return r;
-}
-function dRow(kind,id,name,val,lab){
-  return '<label class="dr"><span data-dl="'+esc(id)+'">'+esc(name)+'</span><input inputmode="decimal" autocomplete="off" data-dk="'+kind+'" data-dkey="'+esc(id)+'" value="'+esc(fmtIn(val))+'" aria-label="'+esc(lab+', '+brDate(UI.day))+'"></label>';
-}
-function buildDaily(){
-  var dt=$('d-date'); if(!dt) return;
-  dt.value=UI.day;
+function renderDayList(){
   var dd=S.d[UI.day]||emptyDay(), h='';
-  h+='<fieldset class="dg"><legend>Unidades vendidas</legend>'+S.prods.map(function(p,j){ return dRow('u',p.id,pname(p,j),dd.u[p.id],'Unidades de '+pname(p,j)); }).join('')+'</fieldset>';
-  h+='<fieldset class="dg"><legend>Custos de produção</legend>'+S.cats.map(function(c){ return dRow('g',c.id,c.n||'Sem nome',dd.g[c.id],'Custo com '+(c.n||'item')); }).join('')+'</fieldset>';
-  h+='<fieldset class="dg"><legend>Gastos</legend>'+S.xcats.map(function(c){ return dRow('x',c.id,c.n||'Sem nome',dd.x[c.id],'Gasto com '+(c.n||'item')); }).join('')+'</fieldset>';
-  $('d-form').innerHTML=h;
-  var mi=monthOfDate(UI.day), warn=(mi>=0 && !S.dm[mi] && has(mi))?' Atenção: este mês já tem valores lançados direto na tabela mensal. Ao lançar por dia, o mês passa a ser só a soma dos dias.':'';
-  var td=todayStr(), pre=td<DMIN ? 'Hoje é '+brDate(td)+'. O lançamento diário começa em 01/12/2026; a partir daí a data abre sozinha no dia de hoje. ' : (UI.day===clampDay(td)?'Hoje, ':'');
-  $('d-info').textContent=pre+brDate(UI.day)+' · '+MESES[mi]+'. Tudo o que você lançar aqui vai sozinho para as tabelas mensais.'+warn;
+  ['u','g','x'].forEach(function(t){ listFor(t).forEach(function(it,i){ var v=dd[t][it.id]; if(v==null) return;
+    var sub=t==='u'?(num(it.price)>0?brl(v*it.price):'sem preço'):'';
+    h+='<div class="line"><span class="chip t-'+t+'">'+TYPES[t]+'</span><span class="nm">'+esc(itemName(t,it,i))+'</span>'
+      +'<span class="val"><input inputmode="decimal" autocomplete="off" data-dk="'+t+'" data-dkey="'+esc(it.id)+'" value="'+esc(fmtIn(v))+'" aria-label="'+esc((t==='u'?'Quantidade de ':'Valor de ')+itemName(t,it,i))+'"><span class="u">'+(t==='u'?'un.':'R$')+'</span></span>'
+      +'<span class="sub">'+sub+'</span><button class="x" type="button" data-rmline="'+t+'|'+esc(it.id)+'" aria-label="Remover '+esc(itemName(t,it,i))+' deste dia" title="Remover">×</button></div>'; }); });
+  $('d-list').innerHTML=h||'<p class="empty">Nada lançado neste dia ainda. Use o formulário acima.</p>';
   renderDaySummary();
-  if(readOnly) document.querySelectorAll('#d-form input').forEach(function(el){ el.disabled=true; });
 }
 function renderDaySummary(){
   var t=dayTotals(S.d[UI.day]||emptyDay());
-  $('d-sum').innerHTML='<span>Itens <b>'+nf0.format(t.it)+'</b></span><span>Faturamento <b>'+brl(t.fa)+'</b></span><span>Lucro aprox. <b>'+brl(t.lu)+'</b></span><span>Custos <b>'+brl(t.g)+'</b></span><span>Gastos <b>'+brl(t.x)+'</b></span><span class="res">Sobra do dia <b>'+brl(t.so)+'</b></span>';
+  $('d-sum').innerHTML='<span>Itens <b>'+nf0.format(t.it)+'</b></span><span>Faturamento <b>'+brl(t.fa)+'</b></span><span>Custos <b>'+brl(t.g)+'</b></span><span>Gastos <b>'+brl(t.x)+'</b></span><span class="res">Sobra do dia <b>'+brl(t.so)+'</b></span>';
 }
 function renderDays(){
-  var tb=$('t-dias'); if(!tb) return;
-  var keys=Object.keys(S.d).sort().reverse();
-  var h='<thead><tr><th scope="col">Dia</th><th scope="col">Itens</th><th scope="col">Faturamento</th><th scope="col">Custos</th><th scope="col">Gastos</th><th scope="col">Sobra</th><th scope="col"><span class="sr">Ações</span></th></tr></thead><tbody>';
-  if(!keys.length) h+='<tr><td colspan="7" style="text-align:left;position:static;font-weight:400;color:var(--muted)">Nenhum dia lançado ainda.</td></tr>';
+  var keys=Object.keys(S.d).sort().reverse().slice(0,31), h='';
+  if(!keys.length) h='<p class="empty">Nenhum dia lançado ainda.</p>';
   keys.forEach(function(k){ var t=dayTotals(S.d[k]);
-    h+='<tr'+(k===UI.day?' class="cur"':'')+'><td>'+brDate(k)+'</td><td>'+nf0.format(t.it)+'</td><td>'+brl(t.fa)+'</td><td>'+brl(t.g)+'</td><td>'+brl(t.x)+'</td><td>'+brl(t.so)+'</td><td><button class="btn sm" type="button" data-goto="'+k+'">Abrir</button> <button class="x" type="button" data-rmd="'+k+'" title="Apagar este dia" aria-label="Apagar o dia '+brDate(k)+'">×</button></td></tr>'; });
-  tb.innerHTML=h+'</tbody>';
+    h+='<div class="line dl'+(k===UI.day?' cur':'')+'"><span class="nm">'+brDate(k)+'</span><span class="sub">'+nf0.format(t.it)+' itens · '+brl(t.fa)+'</span><span class="sub"><b>Sobra '+brl(t.so)+'</b></span><button class="btn sm" type="button" data-goto="'+k+'">Abrir</button></div>'; });
+  $('d-days').innerHTML=h;
 }
-function afterDayChange(mi){ materialize(mi); syncMonth(mi); if(window.innerWidth<720){ Object.keys(UI.focus).forEach(function(k){ if(!UI.touched[k]) UI.focus[k]=String(mi); }); } applyFocus(); refreshDerived(); renderDaySummary(); renderDays(); queueSave(); }
+function renderLancar(){
+  $('d-date').value=UI.day;
+  var mi=monthOfDate(UI.day), td=todayStr();
+  var pre=td<DMIN?'Hoje é '+brDate(td)+'. O app começa em 01/12/2026. ':(UI.day===clampDay(td)?'Hoje, ':'');
+  var warn=(mi>=0&&!S.dm[mi]&&has(mi))?' Este mês tinha valores lançados direto no total mensal. Ao lançar por dia, o mês passa a ser a soma dos dias.':'';
+  $('d-info').textContent=pre+brDate(UI.day)+' · '+(mi>=0?MESES[mi]:'')+'.'+warn;
+  $('d-title').textContent=brDate(UI.day);
+  fillItems(); renderDayList(); renderDays();
+}
+function afterDayChange(mi){
+  materialize(mi); renderDaySummary(); renderDays();
+  if(UI.view==='mes') renderMes();
+  queueSave();
+}
+function goDay(ds){ UI.day=clampDay(ds); amsg(''); renderLancar(); }
+function checkCalendar(){
+  var t=todayStr(); if(t===UI.lastToday) return;
+  var prevAuto=UI.day===clampDay(UI.lastToday);
+  UI.lastToday=t; UI.mmes=curMonth();
+  if(prevAuto){ UI.day=clampDay(t); renderLancar(); }
+}
+UI.lastToday=todayStr();
+setInterval(checkCalendar,60000);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) checkCalendar(); });
+window.addEventListener('focus',checkCalendar);
+
+/* ---------- mês ---------- */
+function rowHTML(name,detail,value){ return '<div class="row"><span class="nm">'+esc(name)+'</span><span class="sub">'+esc(detail||'')+'</span><b>'+esc(value)+'</b></div>'; }
+function renderMes(){
+  var i=UI.mmes; $('m-sel').value=String(i);
+  var fa=fatMes(i), g=custosMes(i), x=despMes(i), so=fa-g-x, act=has(i);
+  $('m-cards').innerHTML=[
+    {l:'Faturamento',v:act?brl(fa):'—',d:act?nf0.format(unitsMes(i))+' itens vendidos':'sem lançamentos'},
+    {l:'Custos de insumo',v:act?brl(g):'—',d:act&&fa>0?pct(g/fa*100)+' do faturamento':''},
+    {l:'Gastos',v:act?brl(x):'—',d:act&&fa>0?pct(x/fa*100)+' do faturamento':''},
+    {l:'Lucro total (sobra)',v:act?brl(so):'—',d:act&&fa>0?'margem de '+pct(so/fa*100):'',dcls:so<0?'dn':'',hero:true}
+  ].map(cardHTML).join('');
+  var m=S.m[i], h='';
+  S.prods.forEach(function(p,j){ var u=num(m.u[p.id]); if(u<=0) return; h+=rowHTML(pname(p,j),nf0.format(u)+' un.'+(num(p.price)>0?' × R$ '+nf2.format(p.price):''),num(p.price)>0?brl(u*p.price):'sem preço'); });
+  $('m-vendas').innerHTML=h||'<p class="empty">Nenhuma venda neste mês.</p>';
+  h=''; S.cats.forEach(function(c){ var v=num(m.g[c.id]); if(v<=0) return; h+=rowHTML(c.n||'Sem nome',fa>0?pct(v/fa*100)+' do faturamento':'',brl(v)); });
+  $('m-custos').innerHTML=h||'<p class="empty">Nenhum custo neste mês.</p>';
+  h=''; S.xcats.forEach(function(c){ var v=num(m.x[c.id]); if(v<=0) return; h+=rowHTML(c.n||'Sem nome',fa>0?pct(v/fa*100)+' do faturamento':'',brl(v)); });
+  $('m-gastos').innerHTML=h||'<p class="empty">Nenhum gasto neste mês.</p>';
+}
+
+/* ---------- cadastros ---------- */
+function crow(kind,id,name,price,ph,label){
+  var h='<div class="crow"><input class="nm" data-c-'+kind+'="'+esc(id)+'" value="'+esc(name)+'" placeholder="'+ph+'" aria-label="'+label+'">';
+  if(kind==='p') h+='<input class="pr" inputmode="decimal" autocomplete="off" data-c-price="'+esc(id)+'" value="'+esc(fmtIn(price))+'" placeholder="Preço" aria-label="Preço unitário">';
+  return h+'<button class="x" type="button" data-c-rm="'+kind+'|'+esc(id)+'" aria-label="Remover" title="Remover">×</button></div>';
+}
+function renderCad(){
+  $('c-prods').innerHTML=S.prods.map(function(p){ return crow('p',p.id,p.n,p.price,'Descreva o produto','Descrição do produto'); }).join('');
+  $('c-cats').innerHTML=S.cats.map(function(c){ return crow('c',c.id,c.n,null,'Nome do custo','Nome do custo'); }).join('');
+  $('c-xcats').innerHTML=S.xcats.map(function(c){ return crow('x',c.id,c.n,null,'Nome do gasto','Nome do gasto'); }).join('');
+  $('m-mp').value=fmtIn(S.mp); $('m-fat').value=fmtIn(S.meta.fat); $('m-lucro').value=fmtIn(S.meta.lucro);
+  if(readOnly) lockInputs();
+}
+function depsRefresh(){ buildFilters(); fillItems(); renderDayList(); renderDays(); if(UI.view==='mes') renderMes(); }
 document.addEventListener('input',function(e){
-  var el=e.target; if(!el.dataset||!el.dataset.dk||readOnly) return;
-  var ds=UI.day, mi=monthOfDate(ds); if(mi<0) return;
-  var v=parseNum(el.value), dd=S.d[ds]||(S.d[ds]=emptyDay());
-  if(v==null) delete dd[el.dataset.dk][el.dataset.dkey]; else dd[el.dataset.dk][el.dataset.dkey]=v;
-  if(!Object.keys(dd.u).length&&!Object.keys(dd.g).length&&!Object.keys(dd.x).length) delete S.d[ds];
-  afterDayChange(mi);
+  var el=e.target; if(!el.dataset) return;
+  var d=el.dataset;
+  if(d.dk){
+    if(readOnly) return;
+    var ds=UI.day, mi=monthOfDate(ds); if(mi<0) return;
+    var v=parseNum(el.value), dd=S.d[ds]||(S.d[ds]=emptyDay());
+    if(v==null) delete dd[d.dk][d.dkey]; else dd[d.dk][d.dkey]=v;
+    if(!Object.keys(dd.u).length&&!Object.keys(dd.g).length&&!Object.keys(dd.x).length) delete S.d[ds];
+    afterDayChange(mi);
+    var line=el.closest('.line'), sub=line&&line.querySelector('.sub'), it=listFor(d.dk).filter(function(q){return q.id===d.dkey;})[0];
+    if(sub&&d.dk==='u'&&it) sub.textContent=num(it.price)>0?brl(num(v)*it.price):'sem preço';
+    return;
+  }
+  if(el.id==='a-val'||el.id==='a-price'){ updateCalc(); return; }
+  if(!el.closest||!el.closest('#v-cad')) return;
+  if(d.cP!=null){ var p=prodById(d.cP); if(p){ p.n=el.value; queueSave(); } }
+  else if(d.cPrice!=null){ var q=prodById(d.cPrice); if(q){ q.price=parseNum(el.value); queueSave(); } }
+  else if(d.cC!=null){ var c=S.cats.filter(function(z){return z.id===d.cC;})[0]; if(c){ c.n=el.value; queueSave(); } }
+  else if(d.cX!=null){ var x=S.xcats.filter(function(z){return z.id===d.cX;})[0]; if(x){ x.n=el.value; queueSave(); } }
+  else if(d.meta){ S.meta[d.meta]=parseNum(el.value); queueSave(); }
+  else if(el.id==='m-mp'){ S.mp=parseNum(el.value); queueSave(); }
 });
-function goDay(ds){ UI.day=clampDay(ds); buildDaily(); renderDays(); }
+document.addEventListener('change',function(e){
+  var el=e.target; if(el.closest&&el.closest('#v-cad')) depsRefresh();
+});
+document.addEventListener('focusout',function(e){
+  var el=e.target; if(!el.matches) return;
+  if(el.matches('input[inputmode]')){ var v=parseNum(el.value); el.value=fmtIn(v); }
+});
+document.addEventListener('focusin',function(e){ var el=e.target; if(el.matches && el.matches('input[inputmode]')) setTimeout(function(){ try{el.select();}catch(x){} },0); });
+document.addEventListener('click',function(e){
+  var t=e.target.closest?e.target.closest('button'):null; if(!t) return;
+  if(t.dataset.type){ UI.type=t.dataset.type; amsg(''); fillItems(); return; }
+  if(t.dataset.goto){ goDay(t.dataset.goto); window.scrollTo({top:0}); return; }
+  if(readOnly) return;
+  if(t.dataset.rmline){ var pr=t.dataset.rmline.split('|'), ds=UI.day, mi=monthOfDate(ds), dd=S.d[ds];
+    if(dd){ delete dd[pr[0]][pr[1]]; if(!Object.keys(dd.u).length&&!Object.keys(dd.g).length&&!Object.keys(dd.x).length) delete S.d[ds]; }
+    fillItems(); afterDayChange(mi); renderDayList(); return; }
+  if(t.dataset.cRm){ var a=t.dataset.cRm.split('|'), k=a[0], id=a[1], tt=k==='p'?'u':k==='c'?'g':'x';
+    if(k==='p'&&S.prods.length<=1){ t.title='Mantenha ao menos um produto.'; return; }
+    confirmRemove(t,usedItem(tt,id),'Tem lançamentos. Toque de novo para remover.',function(){
+      if(k==='p') S.prods=S.prods.filter(function(z){return z.id!==id;}); else if(k==='c') S.cats=S.cats.filter(function(z){return z.id!==id;}); else S.xcats=S.xcats.filter(function(z){return z.id!==id;});
+      S.m.forEach(function(m){ delete m[tt][id]; }); purgeDays(tt,id);
+      if(UI.prod===id) UI.prod=''; renderCad(); depsRefresh(); queueSave(); });
+    return; }
+});
+function focusLast(sel){ var ins=document.querySelectorAll(sel); var last=ins[ins.length-1]; if(last){ last.scrollIntoView({block:'nearest'}); last.focus(); } }
+$('add-prod').addEventListener('click',function(){ if(readOnly) return; S.prods.push({id:uid('p'),n:'',price:null,ref:null}); renderCad(); queueSave(); focusLast('#c-prods .nm'); });
+$('add-cat').addEventListener('click',function(){ if(readOnly) return; S.cats.push({id:uid('c'),n:''}); renderCad(); queueSave(); focusLast('#c-cats .nm'); });
+$('add-xcat').addEventListener('click',function(){ if(readOnly) return; S.xcats.push({id:uid('x'),n:''}); renderCad(); queueSave(); focusLast('#c-xcats .nm'); });
+$('btn-clear').addEventListener('click',function(){ var b=this; arm(b,'Toque de novo para apagar tudo',function(){ var keep={cats:S.cats,xcats:S.xcats,prods:S.prods,meta:S.meta,cresc:S.cresc,mp:S.mp}; S=freshState(); Object.keys(keep).forEach(function(k){ S[k]=keep[k]; }); buildAll(); queueSave(); $('tools-msg').textContent='Lançamentos apagados. Produtos, custos, gastos e metas foram mantidos.'; }); });
+
+/* ---------- lançar: controles ---------- */
+$('a-item').addEventListener('change',syncAddForm);
+$('a-add').addEventListener('click',addEntry);
+$('a-val').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addEntry(); } });
 $('d-date').addEventListener('change',function(){ if(monthOfDate(this.value)>=0) goDay(this.value); else this.value=UI.day; });
 $('d-prev').addEventListener('click',function(){ goDay(shiftDay(UI.day,-1)); });
 $('d-next').addEventListener('click',function(){ goDay(shiftDay(UI.day,1)); });
 $('d-today').addEventListener('click',function(){ goDay(todayStr()); });
-$('t-dias').addEventListener('click',function(e){
-  var b=e.target.closest?e.target.closest('button'):null; if(!b) return;
-  if(b.dataset.goto){ goDay(b.dataset.goto); $('d-form').scrollIntoView({block:'nearest'}); }
-  else if(b.dataset.rmd && !readOnly){ var k=b.dataset.rmd; confirmRemove(b,true,'Clique de novo para apagar este dia.',function(){ var mi=monthOfDate(k); delete S.d[k]; if(k===UI.day) buildDaily(); afterDayChange(mi); }); }
-});
+$('m-prev').addEventListener('click',function(){ UI.mmes=Math.max(0,UI.mmes-1); renderMes(); });
+$('m-next').addEventListener('click',function(){ UI.mmes=Math.min(N-1,UI.mmes+1); renderMes(); });
+$('m-sel').addEventListener('change',function(){ UI.mmes=+this.value; renderMes(); });
 
 /* ---------- abas e filtros ---------- */
+var VIEWS=['lancar','painel','mes','cad'];
 function showView(v,focus){
   UI.view=v;
-  $('v-painel').hidden = v!=='painel'; $('v-lanc').hidden = v!=='lanc';
-  ['painel','lanc'].forEach(function(k){ var b=$('tab-'+k); b.setAttribute('aria-selected',String(k===v)); b.tabIndex=k===v?0:-1; });
-  if(v==='painel') refreshAll();
+  VIEWS.forEach(function(k){ $('v-'+k).hidden=k!==v; var b=$('tab-'+k); b.setAttribute('aria-selected',String(k===v)); b.tabIndex=k===v?0:-1; });
+  if(v==='painel') refreshAll(); else if(v==='mes') renderMes(); else if(v==='lancar') renderLancar(); else if(v==='cad') renderCad();
   if(focus) $('tab-'+v).focus();
+  window.scrollTo({top:0});
 }
 document.querySelectorAll('nav button').forEach(function(b){
   b.addEventListener('click',function(){ showView(b.dataset.view); });
-  b.addEventListener('keydown',function(e){ if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='Home'||e.key==='End'){ e.preventDefault(); showView(e.key==='ArrowRight'||e.key==='End'?'lanc':'painel',true); } });
+  b.addEventListener('keydown',function(e){ var i=VIEWS.indexOf(b.dataset.view), n=-1;
+    if(e.key==='ArrowRight') n=(i+1)%VIEWS.length; else if(e.key==='ArrowLeft') n=(i+VIEWS.length-1)%VIEWS.length; else if(e.key==='Home') n=0; else if(e.key==='End') n=VIEWS.length-1;
+    if(n>=0){ e.preventDefault(); showView(VIEWS[n],true); } });
 });
+document.querySelectorAll('details.more').forEach(function(d){ d.addEventListener('toggle',function(){ if(d.open && UI.view==='painel') refreshAll(); }); });
 (function(){
   var s=$('f-mes'); s.add(new Option('Todos os meses','')); MESES.forEach(function(n,i){ s.add(new Option(n,String(i))); });
   s.addEventListener('change',function(){ UI.mes=s.value; refreshAll(); });
   $('f-prod').addEventListener('change',function(){ UI.prod=this.value; refreshAll(); });
   $('f-reset').addEventListener('click',function(){ UI.mes=''; UI.prod=''; s.value=''; $('f-prod').value=''; refreshAll(); });
-  document.querySelectorAll('.mnav[data-nav]').forEach(function(nv){
-    var k=nv.dataset.nav, sel=nv.querySelector('select');
-    sel.add(new Option('Todos os meses','')); MESES.forEach(function(n,q){ sel.add(new Option(n,String(q))); });
-    sel.addEventListener('change',function(){ UI.touched[k]=1; UI.focus[k]=sel.value; applyFocus(); });
-    nv.querySelectorAll('[data-step]').forEach(function(b){ b.addEventListener('click',function(){
-      var cur=UI.focus[k]===''?-1:+UI.focus[k]; UI.touched[k]=1; UI.focus[k]=String(Math.max(0,Math.min(11,cur+(+b.dataset.step)))); applyFocus(); }); });
-  });
+  var ms=$('m-sel'); MESES.forEach(function(n,i){ ms.add(new Option(n,String(i))); });
 })();
 function buildFilters(){
   var sel=$('f-prod'); if(UI.prod && !prodById(UI.prod)) UI.prod='';
   sel.replaceChildren(new Option('Todos',''));
-  S.prods.forEach(function(p,i){ sel.add(new Option(pname(p,i),p.id)); });
+  S.prods.forEach(function(p,i){ if(named(p)||usedItem('u',p.id)) sel.add(new Option(pname(p,i),p.id)); });
   sel.value=UI.prod;
 }
+function buildAll(){ buildFilters(); renderLancar(); renderMes(); renderCad(); refreshAll(); }
 
 /* ---------- cartas ---------- */
 function deltaTxt(v){ return (v>0?'▲ ':v<0?'▼ ':'')+nf1.format(Math.abs(v))+'% vs 2026'; }
@@ -1085,7 +1124,6 @@ function renderGoals(){
 }
 function refreshAll(){
   if(UI.view!=='painel') return;
-  $('banner').hidden = d3.range(N).some(has);
   $('prod-note').hidden = !UI.prod;
   renderSummary(); renderCards();
   chFat(); chUn(); chRes(); chAcum(); chGas(); chGx(); chProd(); renderGoals();
@@ -1093,12 +1131,12 @@ function refreshAll(){
 var rz=null; window.addEventListener('resize',function(){ cancelAnimationFrame(rz); rz=requestAnimationFrame(refreshAll); });
 
 /* ---------- inicialização: login e dados da conta ---------- */
-function applyRemote(d){ S=sanitize(d); buildTables(); buildFilters(); refreshAll(); }
+function applyRemote(d){ S=sanitize(d); buildAll(); }
 function showAuth(msg){ $('app').hidden=true; $('auth').hidden=false; user=null; if(msg) $('au-msg').textContent=msg; }
 function startApp(u){
   user=u; $('auth').hidden=true; $('app').hidden=false; setStatus('pend','Carregando seus dados…');
   try{ var ls=localStorage.getItem(LSKEY()); if(ls){ S=sanitize(JSON.parse(ls)); } else S=freshState(); }catch(e){ S=freshState(); }
-  buildTables(); buildFilters(); refreshAll();
+  buildAll();
   sb.from('app_estado').select('estado').eq('user_id',u.id).maybeSingle().then(function(r){
     if(r.error){ setStatus('off','Não foi possível carregar da conta: '+(r.error.message||'erro')); return; }
     if(r.data && r.data.estado){ lastJSON=JSON.stringify(r.data.estado); applyRemote(r.data.estado); setStatus('','Salvo na sua conta'); }
