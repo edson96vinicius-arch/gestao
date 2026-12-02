@@ -241,6 +241,13 @@ html,body{max-width:100%;overflow-x:clip}
 @media (prefers-reduced-motion: no-preference){.goal .fill{transition:width .4s ease}}
 @media (forced-colors:active){.card.hero{border-color:Highlight}.goal .fill{background:Highlight}}
 /* lançar / mês / cadastros */
+#d-list{margin-top:4px}
+#d-fix{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:12px 0}
+#d-fix>summary{font-weight:500;font-size:.9375rem;color:var(--muted)}
+.cnt{margin-left:4px}
+.line .x{font-size:.8125rem !important;min-width:72px !important;border:1px solid var(--line) !important;border-radius:8px !important;color:var(--muted) !important}
+.line .val input,.crow input{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+
 .linkbtn{border:0;background:none;padding:10px 0;min-height:44px;font:inherit;font-size:.8125rem;color:var(--muted);text-decoration:underline;cursor:pointer}
 .linkbtn:hover{color:var(--bad)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
@@ -340,11 +347,10 @@ details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
     <p class="note" id="a-msg" role="status" aria-live="polite"></p>
   </div>
 
-  <div class="panel">
-    <h2>Lançado em <span id="d-title"></span></h2>
+  <details class="more" id="d-fix">
+    <summary>Corrigir ou apagar lançamentos de <span id="d-title"></span> <span id="d-count" class="cnt"></span></summary>
     <div id="d-list"></div>
-    <div class="eq" id="d-sum" aria-live="polite"></div>
-  </div>
+  </details>
 
   <details class="more"><summary>Últimos dias lançados</summary><div id="d-days"></div></details>
 
@@ -638,7 +644,7 @@ function dayTotals(dd){
 }
 
 function confirmRemove(btn,used,msg,doIt){
-  if(used && btn.dataset.sure!=='1'){ btn.dataset.sure='1'; btn.textContent='apagar?'; btn.title=msg; setTimeout(function(){ if(btn.isConnected){ btn.dataset.sure=''; btn.textContent='×'; } },3500); return; }
+  if(used && btn.dataset.sure!=='1'){ btn.dataset.sure='1'; btn.dataset.orig=btn.textContent; btn.textContent='Apagar?'; btn.title=msg; setTimeout(function(){ if(btn.isConnected){ btn.dataset.sure=''; btn.textContent=btn.dataset.orig; } },3500); return; }
   doIt();
 }
 
@@ -743,13 +749,13 @@ function renderDayList(){
     var sub=t==='u'?(num(it.price)>0?brl(v*it.price):'sem preço'):'';
     h+='<div class="line"><span class="chip t-'+t+'">'+TYPES[t]+'</span><span class="nm">'+esc(itemName(t,it,i))+'</span>'
       +'<span class="val"><input inputmode="decimal" autocomplete="off" data-dk="'+t+'" data-dkey="'+esc(it.id)+'" value="'+esc(fmtIn(v))+'" aria-label="'+esc((t==='u'?'Quantidade de ':'Valor de ')+itemName(t,it,i))+'"><span class="u">'+(t==='u'?'un.':'R$')+'</span></span>'
-      +'<span class="sub">'+sub+'</span><button class="x" type="button" data-rmline="'+t+'|'+esc(it.id)+'" aria-label="Remover '+esc(itemName(t,it,i))+' deste dia" title="Remover">×</button></div>'; }); });
+      +'<span class="sub">'+sub+'</span><button class="x" type="button" data-rmline="'+t+'|'+esc(it.id)+'" aria-label="Apagar '+esc(itemName(t,it,i))+' deste dia" title="Apagar">Apagar</button></div>'; }); });
   $('d-list').innerHTML=h||'<p class="empty">Nada lançado neste dia ainda. Use o formulário acima.</p>';
   renderDaySummary();
 }
 function renderDaySummary(){
-  var t=dayTotals(S.d[UI.day]||emptyDay());
-  $('d-sum').innerHTML='<span>Itens <b>'+nf0.format(t.it)+'</b></span><span>Faturamento <b>'+brl(t.fa)+'</b></span><span>Custos <b>'+brl(t.g)+'</b></span><span>Gastos <b>'+brl(t.x)+'</b></span><span class="res">Sobra do dia <b>'+brl(t.so)+'</b></span>';
+  var dd=S.d[UI.day]||emptyDay(), n=Object.keys(dd.u).length+Object.keys(dd.g).length+Object.keys(dd.x).length;
+  $('d-count').textContent=n?'('+n+')':'';
 }
 function renderDays(){
   var keys=Object.keys(S.d).sort().reverse().slice(0,31), h='';
@@ -854,9 +860,11 @@ document.addEventListener('click',function(e){
   if(t.dataset.type){ UI.type=t.dataset.type; amsg(''); fillItems(); return; }
   if(t.dataset.goto){ goDay(t.dataset.goto); window.scrollTo({top:0}); return; }
   if(readOnly) return;
-  if(t.dataset.rmline){ var pr=t.dataset.rmline.split('|'), ds=UI.day, mi=monthOfDate(ds), dd=S.d[ds];
-    if(dd){ delete dd[pr[0]][pr[1]]; if(!Object.keys(dd.u).length&&!Object.keys(dd.g).length&&!Object.keys(dd.x).length) delete S.d[ds]; }
-    fillItems(); afterDayChange(mi); renderDayList(); return; }
+  if(t.dataset.rmline){ var pr=t.dataset.rmline.split('|');
+    confirmRemove(t,true,'Toque de novo para apagar',function(){ var ds=UI.day, mi=monthOfDate(ds), dd=S.d[ds];
+      if(dd){ delete dd[pr[0]][pr[1]]; if(!Object.keys(dd.u).length&&!Object.keys(dd.g).length&&!Object.keys(dd.x).length) delete S.d[ds]; }
+      fillItems(); afterDayChange(mi); renderDayList(); });
+    return; }
   if(t.dataset.cRm){ var a=t.dataset.cRm.split('|'), k=a[0], id=a[1], tt=k==='p'?'u':k==='c'?'g':'x';
     if(k==='p'&&S.prods.length<=1){ t.title='Mantenha ao menos um produto.'; return; }
     confirmRemove(t,usedItem(tt,id),'Tem lançamentos. Toque de novo para remover.',function(){
