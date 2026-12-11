@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestão de Vendas e Controle</title>
-<meta name="theme-color" content="#07090c">
+<meta name="theme-color" content="#0a0a0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,19 +12,25 @@
 /* Layout: cabeçalho com abas e preferências, painel executivo (resumo, cartas, gráficos) e aba Lançamentos com tabelas de meses em colunas. */
 :root{
   color-scheme: dark;
-  --bg:#07090c; --panel:#11151a; --ink:#eef2f4; --muted:#9aa6ae; --line:#242c33;
-  --accent:#2dd4bf; --accent-ink:#04201c; --good:#2dd4bf; --bad:#ff7b72; --warn:#e5a33a;
-  --s1:#2dd4bf; --s2:#d95926; --s3:#3987e5; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
-  --grid:#1c2329; --ref:#7a8794; --input:#171d23; --hl:#0e2a28; --shadow:none;
+  --bg:#0a0a0f; --panel:#14141c; --ink:#f1f0f6; --muted:#a09fb0; --line:#26252f;
+  --accent:#9b4dff; --accent-ink:#ffffff; --good:#3ddc97; --bad:#ff6b6b; --warn:#f0b429;
+  --s1:#a974ff; --s2:#ff6b6b; --s3:#4aa3ff; --s4:#f0b429; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
+  --grid:#1e1d27; --ref:#7d7c8c; --input:#1a1a23; --hl:color-mix(in srgb,var(--accent) 16%,var(--panel)); --shadow:none;
   --font:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
+:root[data-accent='verde']{--accent:#21c25e;--accent-ink:#03140a;--s1:#2ad16a}
+:root[data-accent='laranja']{--accent:#ff7a00;--accent-ink:#1a0c00;--s1:#ff8a1f;--s2:#ff5470}
+:root[data-accent='azul']{--accent:#1aa7ec;--accent-ink:#00131d;--s1:#33b5f5;--s3:#9b7bff}
 :root[data-theme='light']{
   color-scheme: light;
-  --bg:#f3f6f6; --panel:#ffffff; --ink:#0d1517; --muted:#52606a; --line:#d9e1e3;
-  --accent:#0f9f8f; --accent-ink:#ffffff; --good:#0f8a6f; --bad:#c23b32; --warn:#a85f00;
-  --s1:#0f9f8f; --s2:#eb6834; --s3:#2a78d6; --s4:#eda100;
-  --grid:#e6ecee; --ref:#8f9ba5; --input:#f6f9f9; --hl:#e3f5f2; --shadow:0 1px 2px rgba(13,21,23,.05);
+  --bg:#f4f3f7; --panel:#ffffff; --ink:#15131c; --muted:#5d5b6b; --line:#dedce6;
+  --accent:#820ad1; --accent-ink:#ffffff; --good:#0f8a5f; --bad:#c23b32; --warn:#a85f00;
+  --s1:#820ad1; --s2:#e5484d; --s3:#2a78d6; --s4:#d99100;
+  --grid:#ebe9f0; --ref:#8f8da0; --input:#f7f6fa; --shadow:0 1px 2px rgba(20,18,30,.06);
 }
+:root[data-theme='light'][data-accent='verde']{--accent:#12a050;--accent-ink:#fff;--s1:#12a050}
+:root[data-theme='light'][data-accent='laranja']{--accent:#e56a00;--accent-ink:#fff;--s1:#e56a00}
+:root[data-theme='light'][data-accent='azul']{--accent:#0a8ccf;--accent-ink:#fff;--s1:#0a8ccf}
 *{box-sizing:border-box}
 html{font-size:100%;-webkit-text-size-adjust:100%}
 html[data-size='lg']{font-size:115%}
@@ -398,6 +404,7 @@ details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
   <div class="panel">
     <h2>Aparência e dados</h2>
     <div class="prefs" role="group" aria-label="Aparência">
+      <label>Cor<select id="p-accent"><option value="">Roxo (estilo Nubank)</option><option value="verde">Verde (estilo PicPay)</option><option value="laranja">Laranja (estilo Inter)</option><option value="azul">Azul (estilo Mercado Pago)</option></select></label>
       <label>Tema<select id="p-theme"><option value="">Escuro</option><option value="light">Claro</option></select></label>
       <label>Texto<select id="p-size"><option value="">Padrão</option><option value="lg">Grande</option><option value="xl">Maior</option></select></label>
     </div>
@@ -449,10 +456,12 @@ try{ var pj=localStorage.getItem('prefs'+ANO); if(pj) prefs=Object.assign(prefs,
 function applyPrefs(){
   var r=document.documentElement;
   if(prefs.theme) r.setAttribute('data-theme',prefs.theme); else r.removeAttribute('data-theme');
+  if(prefs.accent) r.setAttribute('data-accent',prefs.accent); else r.removeAttribute('data-accent');
   if(prefs.size) r.setAttribute('data-size',prefs.size); else r.removeAttribute('data-size');
-  $('p-theme').value=prefs.theme||''; $('p-size').value=prefs.size||'';
+  $('p-theme').value=prefs.theme||''; $('p-accent').value=prefs.accent||''; $('p-size').value=prefs.size||'';
 }
 function savePrefs(){ try{ localStorage.setItem('prefs'+ANO,JSON.stringify(prefs)); }catch(e){} }
+$('p-accent').addEventListener('change',function(){ prefs.accent=this.value; applyPrefs(); savePrefs(); refreshAll(); });
 $('p-theme').addEventListener('change',function(){ prefs.theme=this.value; applyPrefs(); savePrefs(); });
 $('p-size').addEventListener('change',function(){ prefs.size=this.value; applyPrefs(); savePrefs(); refreshAll(); });
 applyPrefs();
