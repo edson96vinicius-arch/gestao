@@ -4,33 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestão de Vendas e Controle</title>
-<meta name="theme-color" content="#0a0a0f">
+<meta name="theme-color" content="#1f56d6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Layout: cabeçalho com abas e preferências, painel executivo (resumo, cartas, gráficos) e aba Lançamentos com tabelas de meses em colunas. */
 :root{
-  color-scheme: dark;
-  --bg:#0a0a0f; --panel:#14141c; --ink:#f1f0f6; --muted:#a09fb0; --line:#26252f;
-  --accent:#9b4dff; --accent-ink:#ffffff; --good:#3ddc97; --bad:#ff6b6b; --warn:#f0b429;
-  --s1:#a974ff; --s2:#ff6b6b; --s3:#4aa3ff; --s4:#f0b429; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
-  --grid:#1e1d27; --ref:#7d7c8c; --input:#1a1a23; --hl:color-mix(in srgb,var(--accent) 16%,var(--panel)); --shadow:none;
+  color-scheme: light;
+  --bg:#f4f5f8; --panel:#ffffff; --ink:#12161e; --muted:#566070; --line:#dde1e8;
+  --accent:#1f56d6; --accent-ink:#ffffff; --good:#12805c; --bad:#c23b32; --warn:#a85f00;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#6250d6; --s8:#e34948;
+  --grid:#e8ebf0; --ref:#8f98a8; --input:#f7f8fb; --hl:#eaf1ff; --shadow:0 1px 2px rgba(18,22,30,.05);
   --font:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
-:root[data-accent='verde']{--accent:#21c25e;--accent-ink:#03140a;--s1:#2ad16a}
-:root[data-accent='laranja']{--accent:#ff7a00;--accent-ink:#1a0c00;--s1:#ff8a1f;--s2:#ff5470}
-:root[data-accent='azul']{--accent:#1aa7ec;--accent-ink:#00131d;--s1:#33b5f5;--s3:#9b7bff}
-:root[data-theme='light']{
-  color-scheme: light;
-  --bg:#f4f3f7; --panel:#ffffff; --ink:#15131c; --muted:#5d5b6b; --line:#dedce6;
-  --accent:#820ad1; --accent-ink:#ffffff; --good:#0f8a5f; --bad:#c23b32; --warn:#a85f00;
-  --s1:#820ad1; --s2:#e5484d; --s3:#2a78d6; --s4:#d99100;
-  --grid:#ebe9f0; --ref:#8f8da0; --input:#f7f6fa; --shadow:0 1px 2px rgba(20,18,30,.06);
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme='light']){
+    color-scheme: dark;
+    --bg:#0e1117; --panel:#161a22; --ink:#eef0f4; --muted:#a8b0be; --line:#2a303c;
+    --accent:#6c97ff; --accent-ink:#0b1020; --good:#3ecf9a; --bad:#ff7b72; --warn:#e5a33a;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
+    --grid:#252b36; --ref:#7a8497; --input:#1b202a; --hl:#1b2a4a; --shadow:none;
+  }
 }
-:root[data-theme='light'][data-accent='verde']{--accent:#12a050;--accent-ink:#fff;--s1:#12a050}
-:root[data-theme='light'][data-accent='laranja']{--accent:#e56a00;--accent-ink:#fff;--s1:#e56a00}
-:root[data-theme='light'][data-accent='azul']{--accent:#0a8ccf;--accent-ink:#fff;--s1:#0a8ccf}
+:root[data-theme='dark']{
+  color-scheme: dark;
+  --bg:#0e1117; --panel:#161a22; --ink:#eef0f4; --muted:#a8b0be; --line:#2a303c;
+  --accent:#6c97ff; --accent-ink:#0b1020; --good:#3ecf9a; --bad:#ff7b72; --warn:#e5a33a;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
+  --grid:#252b36; --ref:#7a8497; --input:#1b202a; --hl:#1b2a4a; --shadow:none;
+}
 *{box-sizing:border-box}
 html{font-size:100%;-webkit-text-size-adjust:100%}
 html[data-size='lg']{font-size:115%}
@@ -404,8 +407,7 @@ details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
   <div class="panel">
     <h2>Aparência e dados</h2>
     <div class="prefs" role="group" aria-label="Aparência">
-      <label>Cor<select id="p-accent"><option value="">Roxo (estilo Nubank)</option><option value="verde">Verde (estilo PicPay)</option><option value="laranja">Laranja (estilo Inter)</option><option value="azul">Azul (estilo Mercado Pago)</option></select></label>
-      <label>Tema<select id="p-theme"><option value="">Escuro</option><option value="light">Claro</option></select></label>
+      <label>Tema<select id="p-theme"><option value="">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
       <label>Texto<select id="p-size"><option value="">Padrão</option><option value="lg">Grande</option><option value="xl">Maior</option></select></label>
     </div>
     <div class="tools" style="margin-top:12px">
@@ -456,12 +458,10 @@ try{ var pj=localStorage.getItem('prefs'+ANO); if(pj) prefs=Object.assign(prefs,
 function applyPrefs(){
   var r=document.documentElement;
   if(prefs.theme) r.setAttribute('data-theme',prefs.theme); else r.removeAttribute('data-theme');
-  if(prefs.accent) r.setAttribute('data-accent',prefs.accent); else r.removeAttribute('data-accent');
   if(prefs.size) r.setAttribute('data-size',prefs.size); else r.removeAttribute('data-size');
-  $('p-theme').value=prefs.theme||''; $('p-accent').value=prefs.accent||''; $('p-size').value=prefs.size||'';
+  $('p-theme').value=prefs.theme||''; $('p-size').value=prefs.size||'';
 }
 function savePrefs(){ try{ localStorage.setItem('prefs'+ANO,JSON.stringify(prefs)); }catch(e){} }
-$('p-accent').addEventListener('change',function(){ prefs.accent=this.value; applyPrefs(); savePrefs(); refreshAll(); });
 $('p-theme').addEventListener('change',function(){ prefs.theme=this.value; applyPrefs(); savePrefs(); });
 $('p-size').addEventListener('change',function(){ prefs.size=this.value; applyPrefs(); savePrefs(); refreshAll(); });
 applyPrefs();
@@ -619,7 +619,7 @@ function renderDonut(eid,lid){
   var el=$(eid||'donut'), lg=$(lid||'dleg'); if(!el||!window.d3) return;
   var F=0,G=0,X=0,last=-1; for(var i=0;i<N;i++){ if(!has(i)) continue; last=i; F+=fatMes(i); G+=custosMes(i); X+=despMes(i); }
   var sobra=F-G-X, size=Math.min(260,Math.max(200,(el.parentNode.clientWidth||260)-8)), r=size/2, th=Math.round(size*.15);
-  var parts=[{n:'Lucro total (sobra)',v:Math.max(0,sobra),c:'var(--s1)'},{n:'Custos de produção',v:G,c:'var(--s2)'},{n:'Gastos',v:X,c:'var(--s4)'}];
+  var parts=[{n:'Lucro total (sobra)',v:Math.max(0,sobra),c:'var(--s3)'},{n:'Custos de produção',v:G,c:'var(--s2)'},{n:'Gastos',v:X,c:'var(--s4)'}];
   var tot=parts.reduce(function(a,p){return a+p.v;},0);
   el.replaceChildren();
   var svg=d3.select(el).append('svg').attr('width',size).attr('height',size).attr('role','img')
@@ -1091,12 +1091,12 @@ function renderGoals(){
 function chMain(){
   var el=$('ch-main'); if(!el||!window.d3) return; var c=box(el,200), m={t:10,r:12,b:26,l:48};
   var act=d3.range(N).filter(function(i){return fatMes(i)>0;});
-  legend(c,[{c:'var(--accent)',t:'Vendas (faturamento)'}]);
+  legend(c,[{c:'var(--s1)',t:'Vendas (faturamento)'}]);
   c.svg.attr('aria-label','Faturamento por mês, em linha');
   var y=d3.scaleLinear([0,(d3.max(d3.range(N),fatMes)||1)*1.08],[c.h-m.b,m.t]).nice(); yaxis(c,y,m,kfmt); var x=xaxis(c,m);
   var cx=function(i){return x(i)+x.bandwidth()/2;}, cy=function(i){return y(fatMes(i));};
-  if(act.length>1) c.svg.append('path').attr('d',d3.line().x(cx).y(cy).curve(d3.curveMonotoneX)(act)).style('fill','none').style('stroke','var(--accent)').style('stroke-width',2.5).style('stroke-linecap','round');
-  c.svg.append('g').selectAll('circle').data(act).join('circle').attr('cx',cx).attr('cy',cy).attr('r',4).style('fill','var(--accent)').style('stroke','var(--panel)').style('stroke-width',2);
+  if(act.length>1) c.svg.append('path').attr('d',d3.line().x(cx).y(cy).curve(d3.curveMonotoneX)(act)).style('fill','none').style('stroke','var(--s1)').style('stroke-width',2.5).style('stroke-linecap','round');
+  c.svg.append('g').selectAll('circle').data(act).join('circle').attr('cx',cx).attr('cy',cy).attr('r',4).style('fill','var(--s1)').style('stroke','var(--panel)').style('stroke-width',2);
   var info=function(i){ return [MESES[i],'Faturamento: '+brl(fatMes(i)),'Sobra: '+brl(sobraMes(i))]; };
   tipOn(c,hits(c,x,m),info); srList(c,d3.range(N),info);
 }
