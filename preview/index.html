@@ -4,35 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gestão de Vendas e Controle</title>
-<meta name="theme-color" content="#1f56d6">
+<meta name="theme-color" content="#07090c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Layout: cabeçalho com abas e preferências, painel executivo (resumo, cartas, gráficos) e aba Lançamentos com tabelas de meses em colunas. */
 :root{
-  color-scheme: light;
-  --bg:#f4f5f8; --panel:#ffffff; --ink:#12161e; --muted:#566070; --line:#dde1e8;
-  --accent:#1f56d6; --accent-ink:#ffffff; --good:#12805c; --bad:#c23b32; --warn:#a85f00;
-  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#6250d6; --s8:#e34948;
-  --grid:#e8ebf0; --ref:#8f98a8; --input:#f7f8fb; --hl:#eaf1ff; --shadow:0 1px 2px rgba(18,22,30,.05);
+  color-scheme: dark;
+  --bg:#07090c; --panel:#11151a; --ink:#eef2f4; --muted:#9aa6ae; --line:#242c33;
+  --accent:#2dd4bf; --accent-ink:#04201c; --good:#2dd4bf; --bad:#ff7b72; --warn:#e5a33a;
+  --s1:#2dd4bf; --s2:#d95926; --s3:#3987e5; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
+  --grid:#1c2329; --ref:#7a8794; --input:#171d23; --hl:#0e2a28; --shadow:none;
   --font:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme='light']){
-    color-scheme: dark;
-    --bg:#0e1117; --panel:#161a22; --ink:#eef0f4; --muted:#a8b0be; --line:#2a303c;
-    --accent:#6c97ff; --accent-ink:#0b1020; --good:#3ecf9a; --bad:#ff7b72; --warn:#e5a33a;
-    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
-    --grid:#252b36; --ref:#7a8497; --input:#1b202a; --hl:#1b2a4a; --shadow:none;
-  }
-}
-:root[data-theme='dark']{
-  color-scheme: dark;
-  --bg:#0e1117; --panel:#161a22; --ink:#eef0f4; --muted:#a8b0be; --line:#2a303c;
-  --accent:#6c97ff; --accent-ink:#0b1020; --good:#3ecf9a; --bad:#ff7b72; --warn:#e5a33a;
-  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#0ca30c; --s7:#9085e9; --s8:#e66767;
-  --grid:#252b36; --ref:#7a8497; --input:#1b202a; --hl:#1b2a4a; --shadow:none;
+:root[data-theme='light']{
+  color-scheme: light;
+  --bg:#f3f6f6; --panel:#ffffff; --ink:#0d1517; --muted:#52606a; --line:#d9e1e3;
+  --accent:#0f9f8f; --accent-ink:#ffffff; --good:#0f8a6f; --bad:#c23b32; --warn:#a85f00;
+  --s1:#0f9f8f; --s2:#eb6834; --s3:#2a78d6; --s4:#eda100;
+  --grid:#e6ecee; --ref:#8f9ba5; --input:#f6f9f9; --hl:#e3f5f2; --shadow:0 1px 2px rgba(13,21,23,.05);
 }
 *{box-sizing:border-box}
 html{font-size:100%;-webkit-text-size-adjust:100%}
@@ -357,7 +348,7 @@ details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
     <div class="donutbox"><div id="donut" class="donut"></div><div class="dleg" id="dleg"></div></div>
   </div>
   <div class="panel sec">
-    <h2>Faturamento e sobra por mês</h2>
+    <h2>Vendas por mês</h2>
     <div class="ch" id="ch-main"></div>
   </div>
 </section>
@@ -407,7 +398,7 @@ details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
   <div class="panel">
     <h2>Aparência e dados</h2>
     <div class="prefs" role="group" aria-label="Aparência">
-      <label>Tema<select id="p-theme"><option value="">Automático</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
+      <label>Tema<select id="p-theme"><option value="">Escuro</option><option value="light">Claro</option></select></label>
       <label>Texto<select id="p-size"><option value="">Padrão</option><option value="lg">Grande</option><option value="xl">Maior</option></select></label>
     </div>
     <div class="tools" style="margin-top:12px">
@@ -619,7 +610,7 @@ function renderDonut(eid,lid){
   var el=$(eid||'donut'), lg=$(lid||'dleg'); if(!el||!window.d3) return;
   var F=0,G=0,X=0,last=-1; for(var i=0;i<N;i++){ if(!has(i)) continue; last=i; F+=fatMes(i); G+=custosMes(i); X+=despMes(i); }
   var sobra=F-G-X, size=Math.min(260,Math.max(200,(el.parentNode.clientWidth||260)-8)), r=size/2, th=Math.round(size*.15);
-  var parts=[{n:'Lucro total (sobra)',v:Math.max(0,sobra),c:'var(--s3)'},{n:'Custos de produção',v:G,c:'var(--s2)'},{n:'Gastos',v:X,c:'var(--s4)'}];
+  var parts=[{n:'Lucro total (sobra)',v:Math.max(0,sobra),c:'var(--s1)'},{n:'Custos de produção',v:G,c:'var(--s2)'},{n:'Gastos',v:X,c:'var(--s4)'}];
   var tot=parts.reduce(function(a,p){return a+p.v;},0);
   el.replaceChildren();
   var svg=d3.select(el).append('svg').attr('width',size).attr('height',size).attr('role','img')
@@ -635,7 +626,7 @@ function renderDonut(eid,lid){
   g.append('text').attr('class','t').attr('text-anchor','middle').attr('y',r*.32).text(last<0?'sem lançamentos':(F>0?pct(sobra/F*100)+' do faturamento':''));
   var rows=[{n:'Faturamento acumulado',v:last<0?'—':brl(F),c:null}].concat(parts.map(function(p,k){ return {n:p.n,v:last<0?'—':brl(k===0?sobra:p.v),c:p.c}; }));
   lg.innerHTML=rows.map(function(p){ return '<div><span>'+(p.c?'<i style="background:'+p.c+'"></i>':'')+esc(p.n)+'</span><b>'+p.v+'</b></div>'; }).join('')
-    +'<div style="color:var(--muted);font-size:.8125rem;display:block">'+(last<0?'Faça o primeiro lançamento para ver o total.':'Somado de dezembro de 2026 até '+MESES[last]+'. Atualiza a cada lançamento.')+(neg?' Atenção: custos e gastos superam o faturamento.':'')+'</div>';
+    +'<div style="color:var(--muted);font-size:.8125rem;display:block">'+(last<0?'Faça o primeiro lançamento para ver o total.':(last===0?'Total de '+MESES[0]+'.':'Somado de '+MESES[0]+' até '+MESES[last]+'.')+' Atualiza a cada lançamento.')+(neg?' Atenção: custos e gastos superam o faturamento.':'')+'</div>';
 }
 
 /* ---------- lançar ---------- */
@@ -1089,15 +1080,14 @@ function renderGoals(){
     d.append(top,tr); el.append(d); });
 }
 function chMain(){
-  var el=$('ch-main'); if(!el||!window.d3) return; var c=box(el,220), m={t:8,r:8,b:26,l:48};
-  var act=d3.range(N).filter(has); legend(c,[{c:'var(--s1)',t:'Faturamento'},{c:'var(--s3)',t:'Sobra'}]);
-  c.svg.attr('aria-label','Faturamento e sobra por mês');
-  var fv=function(i){return fatMes(i);}, sv=function(i){return Math.max(0,sobraMes(i));};
-  var y=d3.scaleLinear([0,(d3.max(d3.range(N),fv)||1)*1.06],[c.h-m.b,m.t]).nice(); yaxis(c,y,m,kfmt); var x=xaxis(c,m);
-  var inner=d3.scaleBand(['f','s'],[0,x.bandwidth()]).padding(.1), val={f:fv,s:sv};
-  ['f','s'].forEach(function(k,j){ c.svg.append('g').selectAll('rect').data(act.filter(function(i){return val[k](i)>0;})).join('rect')
-    .attr('x',function(i){return x(i)+inner(k);}).attr('y',function(i){return y(val[k](i));}).attr('width',inner.bandwidth())
-    .attr('height',function(i){return Math.max(0,y(0)-y(val[k](i)));}).attr('rx',2).style('fill',j?'var(--s3)':'var(--s1)'); });
+  var el=$('ch-main'); if(!el||!window.d3) return; var c=box(el,200), m={t:10,r:12,b:26,l:48};
+  var act=d3.range(N).filter(function(i){return fatMes(i)>0;});
+  legend(c,[{c:'var(--accent)',t:'Vendas (faturamento)'}]);
+  c.svg.attr('aria-label','Faturamento por mês, em linha');
+  var y=d3.scaleLinear([0,(d3.max(d3.range(N),fatMes)||1)*1.08],[c.h-m.b,m.t]).nice(); yaxis(c,y,m,kfmt); var x=xaxis(c,m);
+  var cx=function(i){return x(i)+x.bandwidth()/2;}, cy=function(i){return y(fatMes(i));};
+  if(act.length>1) c.svg.append('path').attr('d',d3.line().x(cx).y(cy).curve(d3.curveMonotoneX)(act)).style('fill','none').style('stroke','var(--accent)').style('stroke-width',2.5).style('stroke-linecap','round');
+  c.svg.append('g').selectAll('circle').data(act).join('circle').attr('cx',cx).attr('cy',cy).attr('r',4).style('fill','var(--accent)').style('stroke','var(--panel)').style('stroke-width',2);
   var info=function(i){ return [MESES[i],'Faturamento: '+brl(fatMes(i)),'Sobra: '+brl(sobraMes(i))]; };
   tipOn(c,hits(c,x,m),info); srList(c,d3.range(N),info);
 }
