@@ -352,6 +352,21 @@ details.more[open]{padding-bottom:12px}
 #d-fix>summary{font-weight:500;color:var(--muted)}
 .hero2 .dleg span{display:flex;align-items:center}
 .hero2 .dleg i{display:inline-block;flex:none}
+
+.metasp{margin-top:12px}
+.goaladd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.goaladd select,.goaladd .inp{min-height:48px;font-size:16px;width:100%;min-width:0}
+.goaladd .btn{grid-column:1/3}
+.goal .goalrow{display:block;padding:12px 0;border-top:1px solid var(--line)}
+.goalrow:first-child{border-top:0;padding-top:2px}
+.goalrow .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.goalrow .gl{font-weight:600;font-size:.9375rem}
+.goalrow .gx{border:0;background:none;color:var(--muted);font:inherit;font-size:.75rem;text-decoration:underline;min-height:36px;padding:0 4px;cursor:pointer}
+.goalrow .track{display:block;width:100%;height:12px;border-radius:99px;background:var(--grid);overflow:hidden}
+.goalrow .fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#fff));width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.goalrow.done .fill{background:linear-gradient(90deg,var(--s3),#6ee7b7)}
+.goalrow .gi{margin-top:7px;font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.goalrow.done .gi{color:var(--good);font-weight:600}
 @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 @media(min-width:700px){.wrap{max-width:720px}}
 </style>
@@ -443,7 +458,16 @@ details.more[open]{padding-bottom:12px}
   <details class="more"><summary>Vendas por produto</summary><div class="rows" id="m-vendas"></div></details>
   <details class="more"><summary>Custos de produção</summary><div class="rows" id="m-custos"></div></details>
   <details class="more"><summary>Gastos</summary><div class="rows" id="m-gastos"></div></details>
-  <details class="more"><summary>Metas do ano</summary><div class="goal" id="goals"></div></details>
+  <div class="panel metasp">
+    <h2>Metas</h2>
+    <div id="goals" class="goal"></div>
+    <div class="goaladd">
+      <select id="g-t" aria-label="Tipo da meta"><option value="fat">Faturamento</option><option value="lucro">Lucro (sobra)</option></select>
+      <input class="inp" id="g-v" inputmode="decimal" autocomplete="off" placeholder="Valor (R$)" aria-label="Valor da meta em reais">
+      <button class="btn pri" id="g-add" type="button">Adicionar meta</button>
+    </div>
+    <p class="note" id="g-msg" role="status" aria-live="polite"></p>
+  </div>
 </section>
 
 <!-- ===== CADASTROS ===== -->
@@ -467,11 +491,9 @@ details.more[open]{padding-bottom:12px}
     <button class="btn" id="add-xcat" type="button">+ Novo gasto</button>
   </div>
   <div class="panel">
-    <h2>Margem e metas</h2>
+    <h2>Margem de lucro</h2>
     <div class="metas">
       <label>Margem de lucro aproximada (%)<input class="inp" id="m-mp" inputmode="decimal" autocomplete="off"></label>
-      <label>Meta de faturamento do ano (R$)<input class="inp" id="m-fat" inputmode="decimal" data-meta="fat" autocomplete="off"></label>
-      <label>Meta de lucro total do ano (R$)<input class="inp" id="m-lucro" inputmode="decimal" data-meta="lucro" autocomplete="off"></label>
     </div>
   </div>
   <div class="panel">
@@ -545,7 +567,7 @@ var DROPX=['pró-labore','marketing','embalagens','material de costura e reparos
 function defXcats(){ return ['Energia','Água','Água mineral','Comida','Aluguel','Seguro','Internet e telefone','Transporte','Saúde','Lazer','Outros gastos'].map(function(n,i){ return {id:'x'+(i+1),n:n}; }); }
 function freshState(){
   return {v:4, d:{}, dm:{}, prods:[{id:'p1',n:'',price:null,ref:'total'}], cats:defCats(), xcats:defXcats(),
-    m:MESES.map(blankMonth), meta:{fat:null,lucro:null}, mp:22, cresc:10};
+    m:MESES.map(blankMonth), meta:{fat:null,lucro:null}, goals:[], mp:22, cresc:10};
 }
 var S = freshState();
 var UI = {view:'lancar',day:null, mes:'', prod:'', focus:{vendas:'',custos:'',gastos:'',resultado:''}, touched:{}};
@@ -577,6 +599,8 @@ function sanitize(d){
   var OLD=['Aluguel','Equipe','Marketing','Frete e logística','Impostos e taxas','Outros'];
   if(f.cats.length===6 && f.cats.every(function(c,i){return c.id==='c'+(i+1) && c.n===OLD[i];}) && !f.m.some(function(m){return Object.keys(m.g).length>0;})) f.cats=defCats();
   if(!(d.v>=4)){ [['c9','Impostos'],['c10','Frete']].forEach(function(a){ if(!f.cats.some(function(c){return c.id===a[0]||c.n.trim().toLowerCase()===a[1].toLowerCase();})) f.cats.push({id:a[0],n:a[1]}); }); }
+  f.goals=[]; if(Array.isArray(d.goals)) d.goals.forEach(function(g){ if(g&&(g.t==='fat'||g.t==='lucro')&&+g.v>0) f.goals.push({id:String(g.id||('g'+f.goals.length+Date.now().toString(36))),t:g.t,v:+g.v}); });
+  if(!f.goals.length && d.meta){ ['fat','lucro'].forEach(function(k){ if(+d.meta[k]>0) f.goals.push({id:'g'+k,t:k,v:+d.meta[k]}); }); }
   if(d.meta){ ['fat','lucro'].forEach(function(k){ f.meta[k] = (d.meta[k]==null||isNaN(+d.meta[k]))?null:+d.meta[k]; }); }
   if(d.mp!=null && !isNaN(+d.mp)) f.mp = +d.mp;
   if(d.cresc!=null && !isNaN(+d.cresc)) f.cresc = +d.cresc;
@@ -857,7 +881,7 @@ function renderCad(){
   $('c-prods').innerHTML=S.prods.map(function(p){ return crow('p',p.id,p.n,p.price,'Descreva o produto','Descrição do produto'); }).join('');
   $('c-cats').innerHTML=S.cats.map(function(c){ return crow('c',c.id,c.n,null,'Nome do custo','Nome do custo'); }).join('');
   $('c-xcats').innerHTML=S.xcats.map(function(c){ return crow('x',c.id,c.n,null,'Nome do gasto','Nome do gasto'); }).join('');
-  $('m-mp').value=fmtIn(S.mp); $('m-fat').value=fmtIn(S.meta.fat); $('m-lucro').value=fmtIn(S.meta.lucro);
+  $('m-mp').value=fmtIn(S.mp);
   if(readOnly) lockInputs();
 }
 function depsRefresh(){ fillItems(); renderDayList(); renderDays(); if(UI.view==='mes') renderMes(); }
@@ -897,6 +921,7 @@ document.addEventListener('click',function(e){
   if(t.dataset.type){ UI.type=t.dataset.type; amsg(''); fillItems(); return; }
   if(t.dataset.goto){ goDay(t.dataset.goto); window.scrollTo({top:0}); return; }
   if(readOnly) return;
+  if(t.dataset.grm){ var gid=t.dataset.grm; confirmRemove(t,true,'Toque de novo para remover',function(){ S.goals=S.goals.filter(function(z){return z.id!==gid;}); queueSave(); renderGoals(); }); return; }
   if(t.dataset.rmline){ var pr=t.dataset.rmline.split('|');
     confirmRemove(t,true,'Toque de novo para apagar',function(){ var ds=UI.day, mi=monthOfDate(ds), dd=S.d[ds];
       if(dd){ delete dd[pr[0]][pr[1]]; if(!Object.keys(dd.u).length&&!Object.keys(dd.g).length&&!Object.keys(dd.x).length) delete S.d[ds]; }
@@ -914,8 +939,10 @@ function focusLast(sel){ var ins=document.querySelectorAll(sel); var last=ins[in
 $('add-prod').addEventListener('click',function(){ if(readOnly) return; S.prods.push({id:uid('p'),n:'',price:null,ref:null}); renderCad(); queueSave(); focusLast('#c-prods .nm'); });
 $('add-cat').addEventListener('click',function(){ if(readOnly) return; S.cats.push({id:uid('c'),n:''}); renderCad(); queueSave(); focusLast('#c-cats .nm'); });
 $('add-xcat').addEventListener('click',function(){ if(readOnly) return; S.xcats.push({id:uid('x'),n:''}); renderCad(); queueSave(); focusLast('#c-xcats .nm'); });
-$('btn-clear').addEventListener('click',function(){ var b=this; arm(b,'Toque de novo para apagar tudo',function(){ var keep={cats:S.cats,xcats:S.xcats,prods:S.prods,meta:S.meta,cresc:S.cresc,mp:S.mp}; S=freshState(); Object.keys(keep).forEach(function(k){ S[k]=keep[k]; }); buildAll(); queueSave(); $('tools-msg').textContent='Lançamentos apagados. Produtos, custos, gastos e metas foram mantidos.'; }); });
+$('btn-clear').addEventListener('click',function(){ var b=this; arm(b,'Toque de novo para apagar tudo',function(){ var keep={cats:S.cats,xcats:S.xcats,prods:S.prods,meta:S.meta,goals:S.goals,cresc:S.cresc,mp:S.mp}; S=freshState(); Object.keys(keep).forEach(function(k){ S[k]=keep[k]; }); buildAll(); queueSave(); $('tools-msg').textContent='Lançamentos apagados. Produtos, custos, gastos e metas foram mantidos.'; }); });
 
+$('g-add').addEventListener('click',addGoal);
+$('g-v').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addGoal(); } });
 /* ---------- lançar: controles ---------- */
 $('a-item').addEventListener('change',syncAddForm);
 $('a-add').addEventListener('click',addEntry);
@@ -1157,16 +1184,28 @@ function chRes(){
   var info=function(i){ if(!has(i)) return [MESES[i],'sem lançamento']; return [MESES[i],'Lucro total do mês: '+brl(sobraMes(i)),'Acumulado no ano: '+brl(cum[i])]; };
   tipOn(c,hits(c,x,m),info); srList(c,d3.range(N),info);
 }
+var _gk='';
 function renderGoals(){
-  var el=$('goals'); el.replaceChildren(); var all=agg(d3.range(N)), rows=[];
-  if(S.meta.fat>0) rows.push({l:'Faturamento',a:all.fatAll,t:S.meta.fat});
-  if(S.meta.lucro>0) rows.push({l:'Lucro total',a:all.res,t:S.meta.lucro});
-  if(!rows.length){ emptyMsg(el,'Defina metas na aba Lançamentos para acompanhar o progresso aqui.'); return; }
-  rows.forEach(function(r){ var p=r.t>0?Math.min(100,Math.max(0,r.a/r.t*100)):0, d=document.createElement('div'); d.className='row';
-    var top=document.createElement('div'); top.className='top'; var a=document.createElement('span'); a.textContent=r.l; var b=document.createElement('span'); b.textContent=brl(r.a)+' de '+brl(r.t)+' ('+nf0.format(r.a/r.t*100)+'%)'; top.append(a,b);
-    var tr=document.createElement('div'); tr.className='track'; var fl=document.createElement('div'); fl.className='fill'; fl.style.width=p+'%'; tr.append(fl);
-    tr.setAttribute('role','progressbar'); tr.setAttribute('aria-label',r.l); tr.setAttribute('aria-valuenow',Math.round(p)); tr.setAttribute('aria-valuemin','0'); tr.setAttribute('aria-valuemax','100');
-    d.append(top,tr); el.append(d); });
+  var el=$('goals'); if(!el) return; el.replaceChildren(); var all=agg(d3.range(N));
+  if(!S.goals.length){ emptyMsg(el,'Nenhuma meta ainda. Adicione uma abaixo para acompanhar o progresso.'); return; }
+  var bars=[], key=S.goals.map(function(g){return g.id+g.v;}).join()+'|'+all.fatAll+'|'+all.res, anim=!RM&&key!==_gk; _gk=key;
+  S.goals.forEach(function(g){
+    var cur=g.t==='fat'?all.fatAll:all.res, lbl=g.t==='fat'?'Faturamento':'Lucro (sobra)', raw=g.v>0?cur/g.v*100:0, p=Math.min(100,Math.max(0,raw)), done=raw>=100;
+    var d=document.createElement('div'); d.className='row goalrow'+(done?' done':'');
+    var top=document.createElement('div'); top.className='top';
+    var a=document.createElement('span'); a.className='gl'; a.textContent='Meta de '+lbl.toLowerCase()+' · '+brl(g.v);
+    var x=document.createElement('button'); x.type='button'; x.className='gx'; x.textContent='Remover'; x.setAttribute('data-grm',g.id); x.setAttribute('aria-label','Remover meta de '+lbl+' de '+brl(g.v));
+    top.append(a,x);
+    var tr=document.createElement('div'); tr.className='track'; var fl=document.createElement('div'); fl.className='fill'; fl.style.width=anim?'0%':p+'%'; tr.append(fl);
+    tr.setAttribute('role','progressbar'); tr.setAttribute('aria-label','Meta de '+lbl); tr.setAttribute('aria-valuenow',Math.round(p)); tr.setAttribute('aria-valuemin','0'); tr.setAttribute('aria-valuemax','100');
+    var info=document.createElement('div'); info.className='gi'; info.textContent=(done?'Meta atingida ✓ · ':'')+brl(cur)+' de '+brl(g.v)+' ('+nf0.format(Math.max(0,raw))+'%)';
+    d.append(top,tr,info); el.append(d); bars.push([fl,p]); });
+  if(anim) requestAnimationFrame(function(){ requestAnimationFrame(function(){ bars.forEach(function(b){ b[0].style.width=b[1]+'%'; }); }); });
+}
+function addGoal(){
+  if(readOnly) return; var v=parseNum($('g-v').value), t=$('g-t').value;
+  if(v==null||v<=0){ $('g-msg').textContent='Digite o valor da meta, maior que zero.'; $('g-v').focus(); return; }
+  S.goals.push({id:uid('g'),t:t,v:v}); $('g-v').value=''; $('g-msg').textContent=''; queueSave(); renderGoals(); toast('Meta adicionada');
 }
 var _lk='';
 function chMain(){
